@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cursos - Language Playing</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuente Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Configuración de Colores y Animaciones -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#E0F2FE',
+                            DEFAULT: '#0EA5E9', /* Azul Principal */
+                            dark: '#0284C7',
+                        }
+                    },
+                    animation: {
+                        'scroll': 'scroll 40s linear infinite',
+                        'blob': 'blob 7s infinite',
+                        'float': 'float 3s ease-in-out infinite',
+                        'fade-in-up': 'fadeInUp 0.8s ease-out',
+                    },
+                    keyframes: {
+                        scroll: {
+                            '0%': { transform: 'translateX(0)' },
+                            '100%': { transform: 'translateX(-50%)' },
+                        },
+                        blob: {
+                            '0%': { transform: 'translate(0px, 0px) scale(1)' },
+                            '33%': { transform: 'translate(30px, -50px) scale(1.1)' },
+                            '66%': { transform: 'translate(-20px, 20px) scale(0.9)' },
+                            '100%': { transform: 'translate(0px, 0px) scale(1)' },
+                        },
+                        float: {
+                            '0%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' },
+                            '100%': { transform: 'translateY(0px)' },
+                        },
+                        fadeInUp: {
+                            '0%': { opacity: '0', transform: 'translateY(20px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Ocultar barra de scroll */
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        
+        /* Efecto vidrio en el menú */
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden selection:bg-brand selection:text-white">
+
+    <!-- BARRA DE NAVEGACIÓN -->
+    <nav class="fixed w-full z-50 top-0 start-0 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between px-6 py-4">
+            <!-- Logo (Apunta a index.html en la misma carpeta) -->
+            <a href="index.html" class="flex items-center space-x-2 group">
+                <div class="bg-brand text-white p-2 rounded-xl group-hover:rotate-12 transition-transform shadow-lg shadow-brand/30">
+                    <i class="fa-solid fa-shapes text-xl"></i>
+                </div>
+                <span class="self-center text-2xl font-extrabold whitespace-nowrap text-slate-800 tracking-tight">
+                    Language<span class="text-brand">Playing</span>
+                </span>
+            </a>
+            
+            <!-- Menú Móvil Botón -->
+            <button data-collapse-toggle="navbar-sticky" type="button" class="md:hidden p-2 text-slate-500 rounded-lg hover:bg-slate-100 focus:ring-2 focus:ring-slate-200 transition" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            
+            <!-- Enlaces Escritorio -->
+            <div class="hidden w-full md:flex md:w-auto md:order-1" id="navbar-sticky">
+                <ul class="flex flex-col p-4 md:p-0 mt-4 font-medium border border-slate-100 rounded-lg bg-slate-50 md:space-x-6 md:flex-row md:mt-0 md:border-0 md:bg-transparent">
+                    <li>
+                        <!-- Ruta corregida: index.html (misma carpeta) -->
+                        <a href="index.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition relative group">
+                            Inicio
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand transition-all group-hover:w-full"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <!-- Ruta corregida: minúsculas -->
+                        <a href="quienessomos.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition relative group">
+                            Quiénes somos
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand transition-all group-hover:w-full"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <!-- Ruta corregida: minúsculas -->
+                        <a href="historia.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition relative group">
+                            Historia
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand transition-all group-hover:w-full"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <!-- Ruta corregida: minúsculas -->
+                        <a href="opiniones.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition relative group">
+                            Opiniones
+                            <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-brand transition-all group-hover:w-full"></span>
+                        </a>
+                    </li>
+                    <li>
+                        <!-- Página Activa -->
+                        <a href="cursos.html" class="block py-2 px-3 text-brand font-bold" aria-current="page">
+                            Cursos
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <!-- Botones Acción -->
+            <div class="hidden md:flex md:order-2 space-x-3">
+                <a href="../perfil/logueoperfil.html" class="text-slate-700 hover:text-brand font-bold px-4 py-2 transition flex items-center gap-2">
+                    <i class="fa-solid fa-right-to-bracket"></i> Entrar
+                </a>
+                <a href="../perfil/logueoperfil.html" class="text-white bg-slate-900 hover:bg-brand focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-full text-sm px-6 py-2.5 text-center transition transform hover:scale-105 shadow-xl shadow-slate-900/20">
+                    Registrarse
+                </a>
+            </div>
+        </div>
+        
+        <!-- Menú Móvil Desplegable -->
+        <div class="hidden md:hidden bg-white border-t shadow-2xl absolute w-full" id="mobile-menu">
+            <ul class="flex flex-col p-4 font-medium space-y-2">
+                <li><a href="index.html" class="block py-3 px-4 text-slate-700 hover:bg-slate-50 rounded-xl"><i class="fa-solid fa-house mr-2"></i> Inicio</a></li>
+                <li><a href="quienessomos.html" class="block py-3 px-4 text-slate-700 hover:bg-slate-50 rounded-xl"><i class="fa-solid fa-users mr-2"></i> Quiénes somos</a></li>
+                <li><a href="historia.html" class="block py-3 px-4 text-slate-700 hover:bg-slate-50 rounded-xl"><i class="fa-solid fa-clock-rotate-left mr-2"></i> Historia</a></li>
+                <li><a href="opiniones.html" class="block py-3 px-4 text-slate-700 hover:bg-slate-50 rounded-xl"><i class="fa-solid fa-star mr-2"></i> Opiniones</a></li>
+                <li><a href="cursos.html" class="block py-3 px-4 text-brand bg-blue-50 rounded-xl"><i class="fa-solid fa-book mr-2"></i> Cursos</a></li>
+                
+                <li><a href="../perfil/iniciodeperfil.html" class="block py-3 px-4 text-slate-700 hover:bg-slate-50 rounded-xl font-bold border border-slate-100"><i class="fa-solid fa-gear mr-2"></i> Mi Perfil</a></li>
+                <li class="pt-2 border-t border-slate-100">
+                    <a href="../perfil/logueoperfil.html" class="block w-full text-center bg-brand text-white py-3 rounded-xl font-bold shadow-md">Iniciar Sesión</a>
+                </li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- HEADER / HERO -->
+    <section class="pt-36 pb-12 px-4 relative overflow-hidden">
+        <!-- Blobs decorativos -->
+        <div class="absolute top-10 left-1/4 w-72 h-72 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
+        <div class="absolute top-10 right-1/4 w-72 h-72 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
+
+        <div class="max-w-6xl mx-auto text-center relative z-10 animate-fade-in-up">
+            <div class="inline-block px-4 py-1.5 mb-6 text-sm font-semibold tracking-wider text-brand-dark uppercase bg-blue-100 rounded-full">
+                📚 Catálogo de Idiomas
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 mb-6 tracking-tight">
+                Elige tu próxima <br/>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-brand to-purple-600">misión lingüística.</span>
+            </h1>
+            <p class="text-lg text-slate-500 mb-10 max-w-2xl mx-auto">
+                Selecciona un idioma para comenzar tu aventura. Aprende jugando y diviértete en el proceso.
+            </p>
+        </div>
+    </section>
+
+    <!-- GRID DE CURSOS -->
+    <section class="px-4 pb-20">
+        <div class="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+
+            <!-- CURSO 1: INGLÉS -->
+            <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-300 border border-slate-100 overflow-hidden relative hover:-translate-y-2 cursor-pointer">
+                <div class="h-56 bg-blue-600 relative overflow-hidden flex items-center justify-center">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    <img src="https://flagcdn.com/w320/gb.png" alt="Bandera Reino Unido" class="w-32 h-auto shadow-2xl animate-float transform rotate-3 rounded-md">
+                </div>
+                <div class="p-8">
+                    <h3 class="text-3xl font-extrabold text-slate-900 mb-3 group-hover:text-blue-600 transition">Inglés</h3>
+                    <p class="text-slate-500 mb-8 leading-relaxed text-lg">
+                        El idioma universal. Domina desde conversaciones casuales hasta negocios internacionales.
+                    </p>
+                    <a href="../idiomas/ingles/ingles.html" class="block w-full text-center bg-blue-600 text-white px-6 py-4 rounded-xl font-bold hover:bg-blue-700 transition shadow-lg shadow-blue-500/30 text-lg">
+                        Empezar
+                    </a>
+                </div>
+            </div>
+
+            <!-- CURSO 2: FRANCÉS -->
+            <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-300 border border-slate-100 overflow-hidden relative hover:-translate-y-2 cursor-pointer">
+                <div class="h-56 bg-indigo-500 relative overflow-hidden flex items-center justify-center">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    <img src="https://flagcdn.com/w320/fr.png" alt="Bandera Francia" class="w-32 h-auto shadow-2xl animate-float transform -rotate-3 rounded-md">
+                </div>
+                <div class="p-8">
+                    <h3 class="text-3xl font-extrabold text-slate-900 mb-3 group-hover:text-indigo-600 transition">Francés</h3>
+                    <p class="text-slate-500 mb-8 leading-relaxed text-lg">
+                        Sumérgete en el idioma del arte, la moda y la diplomacia. ¡Ohlalá!
+                    </p>
+                    <a href="../idiomas/frances/frances.html" class="block w-full text-center bg-indigo-600 text-white px-6 py-4 rounded-xl font-bold hover:bg-indigo-700 transition shadow-lg shadow-indigo-500/30 text-lg">
+                        Empezar
+                    </a>
+                </div>
+            </div>
+
+            <!-- CURSO 3: JAPONÉS -->
+            <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-300 border border-slate-100 overflow-hidden relative hover:-translate-y-2 cursor-pointer">
+                <div class="h-56 bg-red-500 relative overflow-hidden flex items-center justify-center">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    <img src="https://flagcdn.com/w320/jp.png" alt="Bandera Japón" class="w-32 h-auto shadow-2xl animate-float transform rotate-2 rounded-md border-2 border-white/20">
+                </div>
+                <div class="p-8">
+                    <h3 class="text-3xl font-extrabold text-slate-900 mb-3 group-hover:text-red-600 transition">Japonés</h3>
+                    <p class="text-slate-500 mb-8 leading-relaxed text-lg">
+                        Descubre una cultura fascinante. Aprende Hiragana, Katakana y tus primeros Kanjis.
+                    </p>
+                    <a href="../idiomas/japones/japones.html" class="block w-full text-center bg-red-500 text-white px-6 py-4 rounded-xl font-bold hover:bg-red-600 transition shadow-lg shadow-red-500/30 text-lg">
+                        Empezar
+                    </a>
+                </div>
+            </div>
+
+            <!-- CURSO 4: RUSO -->
+            <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-300 border border-slate-100 overflow-hidden relative hover:-translate-y-2 cursor-pointer">
+                <div class="h-56 bg-sky-600 relative overflow-hidden flex items-center justify-center">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    <img src="https://flagcdn.com/w320/ru.png" alt="Bandera Rusia" class="w-32 h-auto shadow-2xl animate-float transform -rotate-2 rounded-md">
+                </div>
+                <div class="p-8">
+                    <h3 class="text-3xl font-extrabold text-slate-900 mb-3 group-hover:text-sky-600 transition">Ruso</h3>
+                    <p class="text-slate-500 mb-8 leading-relaxed text-lg">
+                        Aprende el alfabeto cirílico y la riqueza de la literatura eslava.
+                    </p>
+                    <a href="../idiomas/ruso/ruso.html" class="block w-full text-center bg-sky-600 text-white px-6 py-4 rounded-xl font-bold hover:bg-sky-700 transition shadow-lg shadow-sky-500/30 text-lg">
+                        Empezar
+                    </a>
+                </div>
+            </div>
+
+            <!-- CURSO 5: ALEMÁN -->
+            <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-300 border border-slate-100 overflow-hidden relative hover:-translate-y-2 cursor-pointer">
+                <div class="h-56 bg-yellow-500 relative overflow-hidden flex items-center justify-center">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    <img src="https://flagcdn.com/w320/de.png" alt="Bandera Alemania" class="w-32 h-auto shadow-2xl animate-float transform rotate-1 rounded-md">
+                </div>
+                <div class="p-8">
+                    <h3 class="text-3xl font-extrabold text-slate-900 mb-3 group-hover:text-yellow-600 transition">Alemán</h3>
+                    <p class="text-slate-500 mb-8 leading-relaxed text-lg">
+                        El idioma de la ingeniería y la filosofía. Estructura y lógica en cada palabra.
+                    </p>
+                    <a href="../idiomas/aleman/aleman.html" class="block w-full text-center bg-yellow-500 text-white px-6 py-4 rounded-xl font-bold hover:bg-yellow-600 transition shadow-lg shadow-yellow-500/30 text-lg">
+                        Empezar
+                    </a>
+                </div>
+            </div>
+
+            <!-- CURSO 6: ITALIANO -->
+            <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-300 border border-slate-100 overflow-hidden relative hover:-translate-y-2 cursor-pointer">
+                <div class="h-56 bg-green-500 relative overflow-hidden flex items-center justify-center">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    <img src="https://flagcdn.com/w320/it.png" alt="Bandera Italia" class="w-32 h-auto shadow-2xl animate-float transform -rotate-1 rounded-md">
+                </div>
+                <div class="p-8">
+                    <h3 class="text-3xl font-extrabold text-slate-900 mb-3 group-hover:text-green-600 transition">Italiano</h3>
+                    <p class="text-slate-500 mb-8 leading-relaxed text-lg">
+                        Música, gastronomía e historia. Aprende a hablar con pasión y gestos.
+                    </p>
+                    <a href="../idiomas/italiano/italiano.html" class="block w-full text-center bg-green-500 text-white px-6 py-4 rounded-xl font-bold hover:bg-green-600 transition shadow-lg shadow-green-500/30 text-lg">
+                        Empezar
+                    </a>
+                </div>
+            </div>
+
+             <!-- CURSO 7: CHINO MANDARÍN -->
+             <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-300 border border-slate-100 overflow-hidden relative hover:-translate-y-2 cursor-pointer">
+                <div class="h-56 bg-red-700 relative overflow-hidden flex items-center justify-center">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    <img src="https://flagcdn.com/w320/cn.png" alt="Bandera China" class="w-32 h-auto shadow-2xl animate-float transform rotate-3 rounded-md">
+                </div>
+                <div class="p-8">
+                    <h3 class="text-3xl font-extrabold text-slate-900 mb-3 group-hover:text-red-700 transition">Chino</h3>
+                    <p class="text-slate-500 mb-8 leading-relaxed text-lg">
+                        Un reto milenario. Aprende tonos, caracteres y cultura oriental.
+                    </p>
+                    <a href="../idiomas/chino/chino.html" class="block w-full text-center bg-red-700 text-white px-6 py-4 rounded-xl font-bold hover:bg-red-800 transition shadow-lg shadow-red-600/30 text-lg">
+                        Empezar
+                    </a>
+                </div>
+            </div>
+
+            <!-- CURSO 8: PORTUGUÉS -->
+            <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-300 border border-slate-100 overflow-hidden relative hover:-translate-y-2 cursor-pointer">
+                <div class="h-56 bg-emerald-500 relative overflow-hidden flex items-center justify-center">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    <!-- IMAGENES DE BANDERAS -->
+                    <div class="flex gap-4 animate-float">
+                        <img src="https://flagcdn.com/w320/pt.png" alt="Bandera Portugal" class="w-20 h-auto shadow-lg transform -rotate-6 rounded-md">
+                        <img src="https://flagcdn.com/w320/br.png" alt="Bandera Brasil" class="w-20 h-auto shadow-lg transform rotate-6 rounded-md">
+                    </div>
+                </div>
+                <div class="p-8">
+                    <h3 class="text-3xl font-extrabold text-slate-900 mb-3 group-hover:text-emerald-600 transition">Portugués</h3>
+                    <p class="text-slate-500 mb-8 leading-relaxed text-lg">
+                        Ritmo y calidez. Perfecto para viajar y conectar con la cultura lusófona.
+                    </p>
+                    <a href="../idiomas/portugues/portugues.html" class="block w-full text-center bg-emerald-500 text-white px-6 py-4 rounded-xl font-bold hover:bg-emerald-600 transition shadow-lg shadow-emerald-500/30 text-lg">
+                        Empezar
+                    </a>
+                </div>
+            </div>
+
+            <!-- CURSO 9: ESPAÑOL -->
+            <div class="group bg-white rounded-[2rem] shadow-sm hover:shadow-2xl transition-all duration-300 border border-slate-100 overflow-hidden relative hover:-translate-y-2 cursor-pointer">
+                <div class="h-56 bg-orange-500 relative overflow-hidden flex items-center justify-center">
+                    <div class="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+                    <img src="https://flagcdn.com/w320/mx.png" alt="Bandera México" class="w-32 h-auto shadow-2xl animate-float transform -rotate-2 rounded-md">
+                </div>
+                <div class="p-8">
+                    <h3 class="text-3xl font-extrabold text-slate-900 mb-3 group-hover:text-orange-600 transition">Español</h3>
+                    <p class="text-slate-500 mb-8 leading-relaxed text-lg">
+                        Cultura, historia y pasión. Aprende el idioma con el acento y la calidez de México.
+                    </p>
+                    <a href="../idiomas/español/español.html" class="block w-full text-center bg-orange-500 text-white px-6 py-4 rounded-xl font-bold hover:bg-orange-600 transition shadow-lg shadow-orange-500/30 text-lg">
+                        Empezar
+                    </a>
+                </div>
+            </div>
+
+            <!-- PRÓXIMAMENTE -->
+             <div class="group bg-slate-50 rounded-[2rem] border-2 border-dashed border-slate-200 flex flex-col items-center justify-center p-8 text-center opacity-70 hover:opacity-100 transition min-h-[350px]">
+                <div class="w-24 h-24 bg-slate-200 rounded-full flex items-center justify-center mb-6 text-slate-400 text-4xl">
+                    <i class="fa-solid fa-plus"></i>
+                </div>
+                <h3 class="text-2xl font-bold text-slate-700">Más idiomas pronto</h3>
+                <p class="text-slate-500 mt-2">¿Cuál te gustaría ver aquí?</p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 py-10 text-center">
+        <div class="flex justify-center items-center gap-2 mb-6">
+            <div class="bg-brand text-white p-1.5 rounded-lg"><i class="fa-solid fa-shapes"></i></div>
+            <span class="text-xl font-extrabold text-slate-800">Language<span class="text-brand">Playing</span></span>
+        </div>
+        
+        <div class="flex justify-center gap-6 text-slate-400 mb-8">
+            <a href="#" class="hover:text-brand transition transform hover:scale-110"><i class="fa-brands fa-twitter text-2xl"></i></a>
+            <a href="#" class="hover:text-brand transition transform hover:scale-110"><i class="fa-brands fa-instagram text-2xl"></i></a>
+            <a href="#" class="hover:text-brand transition transform hover:scale-110"><i class="fa-brands fa-tiktok text-2xl"></i></a>
+            <a href="#" class="hover:text-brand transition transform hover:scale-110"><i class="fa-brands fa-youtube text-2xl"></i></a>
+        </div>
+        <div class="text-center text-slate-600 text-xs">
+            © 2025 Language Playing Inc. Todos los derechos reservados.
+        </div>
+    </footer>
+
+</body>
+</html>

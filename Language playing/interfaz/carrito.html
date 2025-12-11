@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tu Carrito - Language Playing</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuente Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            light: '#E0F2FE',
+                            DEFAULT: '#0EA5E9',
+                            dark: '#0284C7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- NAV (Igual al Index) -->
+    <nav class="fixed w-full z-50 top-0 start-0 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between px-6 py-4">
+            <a href="index.html" class="flex items-center space-x-2 group">
+                <div class="bg-brand text-white p-2 rounded-xl"><i class="fa-solid fa-shapes text-xl"></i></div>
+                <span class="self-center text-2xl font-extrabold text-slate-800 tracking-tight">Language<span class="text-brand">Playing</span></span>
+            </a>
+            
+            <button data-collapse-toggle="navbar-sticky" type="button" class="md:hidden p-2 text-slate-500" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            
+            <div class="hidden w-full md:flex md:w-auto md:order-1" id="navbar-sticky">
+                <ul class="flex flex-col p-4 md:p-0 mt-4 font-medium border border-slate-100 rounded-lg bg-slate-50 md:space-x-6 md:flex-row md:mt-0 md:border-0 md:bg-transparent items-center">
+                    <li><a href="index.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Inicio</a></li>
+                    <li><a href="cursos.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Cursos</a></li>
+                    
+                    <!-- Icono Carrito Activo -->
+                    <li>
+                        <a href="carrito.html" class="block py-2 px-3 text-brand transition relative group" title="Ver Carrito">
+                            <i class="fa-solid fa-cart-shopping text-xl"></i>
+                            <span id="cart-count" class="absolute -top-2 -right-2 bg-red-500 text-white text-[10px] w-4 h-4 flex items-center justify-center rounded-full font-bold shadow-sm hidden">0</span>
+                        </a>
+                    </li>
+                    
+                    <li>
+                        <a href="miperfil.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition" title="Ir a mi Perfil">
+                            <div class="w-8 h-8 rounded-full bg-slate-100 flex items-center justify-center overflow-hidden border border-slate-300 hover:border-brand transition text-slate-500 hover:text-brand">
+                                <i class="fa-solid fa-user"></i>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="hidden md:flex md:order-2 space-x-3">
+                <a href="../Perfil/logueoperfil.html" class="text-slate-700 hover:text-brand font-bold px-4 py-2 transition flex items-center gap-2"><i class="fa-solid fa-right-to-bracket"></i> Entrar</a>
+                <a href="../Perfil/logueoperfil.html" class="text-white bg-slate-900 hover:bg-brand font-medium rounded-full text-sm px-6 py-2.5 transition shadow-xl">Registrarse</a>
+            </div>
+        </div>
+        
+        <!-- Menú Móvil -->
+        <div class="hidden md:hidden bg-white border-t shadow-2xl absolute w-full" id="mobile-menu">
+            <ul class="flex flex-col p-4 font-medium space-y-2">
+                <li><a href="index.html" class="block py-3 px-4 text-slate-700">Inicio</a></li>
+                <li><a href="cursos.html" class="block py-3 px-4 text-slate-700">Cursos</a></li>
+                <li><a href="carrito.html" class="block py-3 px-4 text-brand font-bold bg-blue-50 rounded-xl"><i class="fa-solid fa-cart-shopping mr-2"></i> Carrito</a></li>
+                <li><a href="miperfil.html" class="block py-3 px-4 text-slate-700"><i class="fa-solid fa-user mr-2"></i> Perfil</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow pt-32 pb-20 px-4">
+        <div class="max-w-6xl mx-auto">
+            
+            <h1 class="text-4xl font-extrabold text-slate-900 mb-8 flex items-center gap-3">
+                <span class="bg-brand text-white w-12 h-12 rounded-xl flex items-center justify-center shadow-lg shadow-brand/30 text-2xl">
+                    <i class="fa-solid fa-bag-shopping"></i>
+                </span>
+                Tu Carrito
+            </h1>
+
+            <div class="flex flex-col lg:flex-row gap-10">
+                
+                <!-- LISTA DE CURSOS (Izquierda) -->
+                <div class="flex-1">
+                    <!-- Contenedor dinámico -->
+                    <div id="cart-items-container" class="space-y-4">
+                        <!-- Aquí se inyectan los cursos con JS -->
+                        
+                        <!-- ESTADO VACÍO (Se muestra si no hay items) -->
+                        <div id="empty-cart-msg" class="hidden flex flex-col items-center justify-center bg-white rounded-3xl p-12 text-center border-2 border-dashed border-slate-200">
+                            <div class="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center text-slate-300 text-5xl mb-6">
+                                <i class="fa-solid fa-cart-arrow-down"></i>
+                            </div>
+                            <h3 class="text-2xl font-bold text-slate-800 mb-2">Tu carrito está vacío</h3>
+                            <p class="text-slate-500 mb-8 max-w-sm">Parece que aún no has agregado ningún curso. ¡Explora nuestro catálogo y empieza a aprender!</p>
+                            <a href="cursos.html" class="px-8 py-3 bg-brand text-white rounded-xl font-bold hover:bg-brand-dark transition shadow-lg shadow-brand/20">
+                                Ver Cursos
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- RESUMEN DE PAGO (Derecha) -->
+                <div class="w-full lg:w-96" id="order-summary">
+                    <div class="bg-white p-8 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 sticky top-32">
+                        <h3 class="text-xl font-bold text-slate-900 mb-6 border-b border-slate-100 pb-4">Resumen del Pedido</h3>
+                        
+                        <div class="space-y-3 mb-6 text-sm">
+                            <div class="flex justify-between text-slate-600">
+                                <span>Subtotal</span>
+                                <span id="summary-subtotal" class="font-medium">$0.00</span>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>Descuento</span>
+                                <span class="text-green-500 font-medium">-$0.00</span>
+                            </div>
+                            <div class="flex justify-between text-slate-600">
+                                <span>Impuestos</span>
+                                <span class="font-medium">$0.00</span>
+                            </div>
+                        </div>
+
+                        <div class="flex justify-between items-center mb-8 pt-4 border-t border-slate-100">
+                            <span class="text-lg font-bold text-slate-900">Total</span>
+                            <span id="summary-total" class="text-3xl font-extrabold text-brand">$0.00</span>
+                        </div>
+
+                        <!-- Botón PROCEDER AL PAGO -->
+                        <a href="pago.html" id="btn-checkout" class="block w-full bg-slate-900 text-white text-center py-4 rounded-xl font-bold text-lg hover:bg-brand transition-colors shadow-lg shadow-slate-900/20 group">
+                            Proceder al Pago <i class="fa-solid fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
+                        </a>
+                        
+                        <div class="mt-6 flex items-center justify-center gap-4 text-slate-300 text-2xl">
+                            <i class="fa-brands fa-cc-visa hover:text-slate-500 transition"></i>
+                            <i class="fa-brands fa-cc-mastercard hover:text-slate-500 transition"></i>
+                            <i class="fa-brands fa-cc-paypal hover:text-slate-500 transition"></i>
+                            <i class="fa-brands fa-cc-apple-pay hover:text-slate-500 transition"></i>
+                        </div>
+                        <p class="text-center text-xs text-slate-400 mt-4"><i class="fa-solid fa-lock mr-1"></i> Pago 100% Seguro y Encriptado</p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 py-10 text-center mt-auto">
+        <div class="text-center text-slate-600 text-xs">
+            © 2025 Language Playing Inc. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <!-- LÓGICA DEL CARRITO -->
+    <script>
+        // --- 1. CONFIGURACIÓN DEL CARRITO ---
+        // Usamos localStorage para que el carrito persista entre páginas
+        const STORAGE_KEY = 'lp_cart';
+        
+        // Función para obtener carrito
+        function getCart() {
+            const cart = localStorage.getItem(STORAGE_KEY);
+            return cart ? JSON.parse(cart) : [];
+        }
+
+        // Función para guardar carrito
+        function saveCart(cart) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(cart));
+            renderCart();
+        }
+
+        // --- 2. RENDERIZADO ---
+        function renderCart() {
+            const cart = getCart();
+            const container = document.getElementById('cart-items-container');
+            const emptyMsg = document.getElementById('empty-cart-msg');
+            const summaryDiv = document.getElementById('order-summary');
+            const cartCount = document.getElementById('cart-count');
+
+            // Actualizar burbuja del menú
+            if (cart.length > 0) {
+                cartCount.textContent = cart.length;
+                cartCount.classList.remove('hidden');
+            } else {
+                cartCount.classList.add('hidden');
+            }
+
+            // Limpiar contenedor (excepto el mensaje vacío)
+            container.querySelectorAll('.cart-item').forEach(e => e.remove());
+
+            if (cart.length === 0) {
+                emptyMsg.classList.remove('hidden');
+                summaryDiv.classList.add('opacity-50', 'pointer-events-none'); // Deshabilitar resumen
+                updateTotals(0);
+                return;
+            }
+
+            emptyMsg.classList.add('hidden');
+            summaryDiv.classList.remove('opacity-50', 'pointer-events-none');
+
+            // Generar HTML por cada item
+            let total = 0;
+            cart.forEach((item, index) => {
+                total += item.price;
+                const itemHTML = `
+                    <div class="cart-item bg-white p-4 rounded-2xl shadow-sm border border-slate-100 flex flex-col sm:flex-row items-center gap-6 transition hover:shadow-md">
+                        <div class="w-full sm:w-32 h-32 bg-slate-100 rounded-xl overflow-hidden flex-shrink-0 relative">
+                            <img src="${item.image || 'https://via.placeholder.com/150'}" alt="${item.title}" class="w-full h-full object-cover">
+                        </div>
+                        
+                        <div class="flex-grow text-center sm:text-left">
+                            <div class="text-xs font-bold text-brand uppercase tracking-wider mb-1">${item.level || 'Curso'}</div>
+                            <h4 class="text-xl font-bold text-slate-900 mb-1">${item.title}</h4>
+                            <p class="text-slate-500 text-sm mb-3 line-clamp-1">${item.description || 'Aprende a tu propio ritmo.'}</p>
+                            <div class="text-xs text-slate-400 font-medium bg-slate-50 inline-block px-2 py-1 rounded">
+                                <i class="fa-solid fa-infinity mr-1"></i> Acceso de por vida
+                            </div>
+                        </div>
+
+                        <div class="flex flex-col items-center sm:items-end gap-2 min-w-[100px]">
+                            <span class="text-2xl font-extrabold text-slate-900">$${item.price.toFixed(2)}</span>
+                            <button onclick="removeFromCart(${index})" class="text-red-400 hover:text-red-600 text-sm font-semibold hover:underline transition">
+                                <i class="fa-solid fa-trash-can mr-1"></i> Eliminar
+                            </button>
+                        </div>
+                    </div>
+                `;
+                container.insertAdjacentHTML('beforeend', itemHTML);
+            });
+
+            updateTotals(total);
+        }
+
+        function updateTotals(subtotal) {
+            const totalElement = document.getElementById('summary-total');
+            const subtotalElement = document.getElementById('summary-subtotal');
+            
+            subtotalElement.textContent = `$${subtotal.toFixed(2)}`;
+            totalElement.textContent = `$${subtotal.toFixed(2)}`; // Aquí podrías sumar impuestos
+        }
+
+        // --- 3. ACCIONES ---
+        window.removeFromCart = (index) => {
+            const cart = getCart();
+            
+            // Animación dulce antes de borrar (opcional)
+            Swal.fire({
+                title: '¿Eliminar curso?',
+                text: "Se quitará de tu carrito.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#ef4444',
+                cancelButtonColor: '#cbd5e1',
+                confirmButtonText: 'Sí, eliminar',
+                cancelButtonText: 'Cancelar'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    cart.splice(index, 1);
+                    saveCart(cart);
+                    const Toast = Swal.mixin({
+                        toast: true, position: 'top-end', showConfirmButton: false, timer: 3000,
+                        timerProgressBar: true,
+                        didOpen: (toast) => { toast.onmouseenter = Swal.stopTimer; toast.onmouseleave = Swal.resumeTimer; }
+                    });
+                    Toast.fire({ icon: 'success', title: 'Curso eliminado' });
+                }
+            });
+        }
+
+        // --- 4. DATA DE PRUEBA (SOLO PARA QUE VEAS CÓMO SE VE) ---
+        // Si el carrito está vacío al cargar por primera vez, agregamos uno de prueba.
+        // BORRA ESTO cuando conectes con cursos.html
+        window.addEventListener('load', () => {
+            let cart = getCart();
+            if (cart.length === 0) {
+                // Simulación de haber añadido un curso
+                /* cart.push({
+                    id: 1,
+                    title: "Inglés A1: Fundamentos",
+                    price: 49.99,
+                    level: "Principiante",
+                    image: "https://flagcdn.com/w320/gb.png",
+                    description: "Domina las bases del inglés en 4 semanas."
+                });
+                saveCart(cart); // Guardar para visualizar
+                */
+            }
+            renderCart();
+        });
+
+    </script>
+</body>
+</html>

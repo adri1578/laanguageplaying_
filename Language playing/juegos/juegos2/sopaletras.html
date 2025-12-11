@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sopa de Letras - Language Playing</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuente Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Confetti JS -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        arcade: ['"Press Start 2P"', 'cursive'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#E0F2FE',
+                            DEFAULT: '#0EA5E9',
+                            dark: '#0284C7',
+                        },
+                        word: {
+                            found: '#4ade80', // Green
+                            select: '#facc15', // Yellow
+                        }
+                    },
+                    animation: {
+                        'pop': 'pop 0.3s ease-out',
+                    },
+                    keyframes: {
+                        pop: {
+                            '0%': { transform: 'scale(0.8)', opacity: '0' },
+                            '100%': { transform: 'scale(1)', opacity: '1' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Estilos para la cuadrícula de la sopa de letras */
+        #word-search-grid {
+            display: grid;
+            gap: 2px;
+            user-select: none; /* Evitar selección de texto nativa */
+            touch-action: none; /* Mejorar tacto en móviles */
+            margin: 0 auto;
+        }
+
+        .letter-cell {
+            background-color: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            color: #475569;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            font-size: 1.2rem;
+            aspect-ratio: 1; 
+        }
+
+        @media (max-width: 640px) {
+            .letter-cell { font-size: 0.9rem; border-radius: 4px; border-width: 1px; }
+        }
+
+        /* Estados de las celdas */
+        .letter-cell:hover { background-color: #f1f5f9; }
+        .letter-cell.selected { background-color: #FEF08A; border-color: #EAB308; color: #854D0E; transform: scale(0.95); }
+        .letter-cell.found { background-color: #BBF7D0; border-color: #22C55E; color: #14532D; animation: pop 0.4s; }
+
+        /* Lista de palabras */
+        .word-item { transition: all 0.3s; }
+        .word-item.found { text-decoration: line-through; color: #cbd5e1; transform: scale(0.95); }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden selection:bg-brand selection:text-white">
+
+    <!-- BARRA DE NAVEGACIÓN -->
+    <nav class="fixed w-full z-50 top-0 start-0 bg-white/90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between px-6 py-4">
+            <a href="../../interfaz/index.html" class="flex items-center space-x-2 group">
+                <div class="bg-brand text-white p-2 rounded-xl group-hover:rotate-12 transition-transform shadow-lg shadow-brand/30">
+                    <i class="fa-solid fa-shapes text-xl"></i>
+                </div>
+                <span class="self-center text-2xl font-extrabold whitespace-nowrap text-slate-800 tracking-tight">
+                    Language<span class="text-brand">Playing</span>
+                </span>
+            </a>
+            
+            <button data-collapse-toggle="navbar-sticky" type="button" class="md:hidden p-2 text-slate-500 rounded-lg hover:bg-slate-100" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            
+            <div class="hidden w-full md:flex md:w-auto md:order-1" id="navbar-sticky">
+                <ul class="flex flex-col p-4 md:p-0 mt-4 font-medium border border-slate-100 rounded-lg bg-slate-50 md:space-x-6 md:flex-row md:mt-0 md:border-0 md:bg-transparent">
+                    <li><a href="../../interfaz/index.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Inicio</a></li>
+                    <li><a href="../../interfaz/quienessomos.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Quiénes somos</a></li>
+                    <li><a href="../../interfaz/historia.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Historia</a></li>
+                    <li><a href="../../interfaz/opiniones.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Opiniones</a></li>
+                    <li><a href="../../interfaz/cursos.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Cursos</a></li>
+                    <li><a href="../juegos.html" class="block py-2 px-3 text-brand font-bold" aria-current="page">Arcade</a></li>
+                </ul>
+            </div>
+            
+            <div class="hidden md:flex md:order-2 space-x-3">
+                <a href="../../perfil/iniciodeperfil.html" class="text-white bg-slate-900 hover:bg-brand focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-full text-sm px-6 py-2.5 transition transform hover:scale-105 shadow-xl">
+                    Mi Perfil
+                </a>
+            </div>
+        </div>
+        
+        <div class="hidden md:hidden bg-white border-t" id="mobile-menu">
+            <ul class="flex flex-col p-4 font-medium">
+                <li><a href="../../interfaz/index.html" class="block py-2 px-3 text-slate-700">Inicio</a></li>
+                <li><a href="../juegos2/sopaletras.html" class="block py-2 px-3 text-brand font-bold">Arcade</a></li>
+                <li><a href="../../perfil/iniciodeperfil.html" class="block py-2 px-3 text-slate-700">Mi Perfil</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="pt-32 pb-12 px-4 max-w-7xl mx-auto min-h-screen flex flex-col items-center">
+        
+        <!-- Encabezado -->
+        <div class="text-center mb-8 w-full max-w-4xl">
+            <a href="../juegos2/sopaletras.html" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-brand mb-4 transition-colors">
+                <i class="fa-solid fa-arrow-left"></i> Volver al Arcade
+            </a>
+            
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-2 tracking-tight">
+                Sopa de <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-400 to-purple-500">Letras</span>
+            </h1>
+            <p class="text-slate-500 text-lg mb-6">Encuentra las palabras ocultas antes de que se acabe el tiempo.</p>
+
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center mb-8">
+                <!-- Selector de Idioma -->
+                <div class="relative w-full max-w-xs">
+                    <select id="language-select" onchange="startGame()" class="block w-full px-4 py-3 bg-white border-2 border-slate-200 text-slate-700 rounded-xl focus:border-brand outline-none font-bold text-center cursor-pointer hover:border-blue-300 transition shadow-sm appearance-none">
+                        <option value="espanol">🇪🇸 Español</option>
+                        <option value="ingles">🇬🇧 Inglés</option>
+                        <option value="frances">🇫🇷 Francés</option>
+                        <option value="aleman">🇩🇪 Alemán</option>
+                        <option value="italiano">🇮🇹 Italiano</option>
+                        <option value="portugues">🇧🇷 Portugués</option>
+                        <option value="ruso">🇷🇺 Ruso</option>
+                        <option value="japones">🇯🇵 Japonés</option>
+                        <option value="chino">🇨🇳 Chino</option>
+                    </select>
+                    <div class="absolute inset-y-0 right-0 flex items-center px-4 pointer-events-none text-slate-400">
+                        <i class="fa-solid fa-caret-down"></i>
+                    </div>
+                </div>
+
+                <!-- Selector de Dificultad -->
+                <div class="flex bg-white p-1 rounded-xl border-2 border-slate-200 shadow-sm">
+                    <button onclick="setDifficulty('easy')" id="btn-easy" class="px-4 py-2 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-100 transition">Fácil</button>
+                    <button onclick="setDifficulty('medium')" id="btn-medium" class="px-4 py-2 rounded-lg text-sm font-bold bg-brand text-white shadow-md transition">Medio</button>
+                    <button onclick="setDifficulty('hard')" id="btn-hard" class="px-4 py-2 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-100 transition">Difícil</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ÁREA DE JUEGO -->
+        <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <!-- Tablero (Izquierda) -->
+            <div class="lg:col-span-8 w-full flex flex-col items-center">
+                <div class="bg-white p-4 md:p-6 rounded-[2rem] shadow-xl border border-slate-200 w-fit relative overflow-hidden">
+                    
+                    <!-- Barra de Estado -->
+                    <div class="flex justify-between items-center mb-6 w-full px-2">
+                        <div class="flex items-center gap-2 bg-slate-100 px-4 py-2 rounded-xl text-slate-700 font-mono font-bold">
+                            <i class="fa-regular fa-clock"></i> <span id="timer">00:00</span>
+                        </div>
+                        <div class="flex items-center gap-2">
+                             <span class="text-sm font-bold text-slate-400 uppercase tracking-wider">Encontradas:</span>
+                             <span class="text-xl font-black text-brand"><span id="found-count">0</span>/<span id="total-count">0</span></span>
+                        </div>
+                    </div>
+
+                    <!-- GRID -->
+                    <div id="word-search-grid"></div>
+                    
+                    <!-- Overlay de carga -->
+                    <div id="loading-overlay" class="absolute inset-0 bg-white/80 flex items-center justify-center z-10 hidden">
+                        <i class="fa-solid fa-spinner fa-spin text-4xl text-brand"></i>
+                    </div>
+                </div>
+                
+                <div class="mt-4 text-center">
+                    <button onclick="startGame()" class="text-slate-500 hover:text-brand font-bold text-sm flex items-center gap-2 mx-auto">
+                        <i class="fa-solid fa-rotate-right"></i> Reiniciar Tablero
+                    </button>
+                </div>
+            </div>
+
+            <!-- Lista de Palabras (Derecha) -->
+            <div class="lg:col-span-4 w-full">
+                <div class="bg-white p-6 rounded-3xl shadow-lg border border-slate-100 h-full max-h-[600px] overflow-y-auto">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 border-b pb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-list-ul text-yellow-500"></i> Palabras
+                    </h3>
+                    <div class="grid grid-cols-2 lg:grid-cols-1 gap-3" id="words-list">
+                        <!-- Palabras inyectadas por JS -->
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 py-8 text-center mt-auto">
+        <p class="text-slate-500 font-medium">© 2025 Language Playing — Aprende con diversión</p>
+    </footer>
+
+    <!-- LÓGICA DEL JUEGO -->
+    <script>
+        // --- BANCO DE PALABRAS MULTILINGÜE ---
+        const wordBank = {
+            espanol: ["HOLA", "ADIOS", "GATO", "PERRO", "CASA", "SOL", "LUNA", "AGUA", "FUEGO", "AMIGO", "LIBRO", "PLAYA", "NOCHE", "MUNDO", "TIEMPO"],
+            ingles: ["HELLO", "GOODBYE", "CAT", "DOG", "HOUSE", "SUN", "MOON", "WATER", "FIRE", "FRIEND", "BOOK", "BEACH", "NIGHT", "WORLD", "TIME"],
+            frances: ["BONJOUR", "MERCI", "CHAT", "CHIEN", "MAISON", "SOLEIL", "LUNE", "EAU", "FEU", "AMI", "LIVRE", "PLAGE", "NUIT", "MONDE", "TEMPS"],
+            aleman: ["HALLO", "DANKE", "KATZE", "HUND", "HAUS", "SONNE", "MOND", "WASSER", "FEUER", "FREUND", "BUCH", "STRAND", "NACHT", "WELT", "ZEIT"],
+            italiano: ["CIAO", "GRAZIE", "GATTO", "CANE", "CASA", "SOLE", "LUNA", "ACQUA", "FUOCO", "AMICO", "LIBRO", "MARE", "NOTTE", "MONDO", "TEMPO"],
+            portugues: ["OLA", "OBRIGADO", "GATO", "CAO", "CASA", "SOL", "LUA", "AGUA", "FOGO", "AMIGO", "LIVRO", "PRAIA", "NOITE", "MUNDO", "TEMPO"],
+            ruso: ["PRIVET", "SPASIBO", "KOT", "SOBAKA", "DOM", "SOLNTSE", "LUNA", "VODA", "OGON", "DRUG", "KNIGA", "MORE", "NOCH", "MIR", "VREMYA"],
+            japones: ["KONNICHIWA", "ARIGATO", "NEKO", "INU", "IE", "TAIYO", "TSUKI", "MIZU", "HI", "TOMODACHI", "HON", "UMI", "YORU", "SEKAI", "JIKAN"],
+            chino: ["NIHAO", "XIERXIE", "MAO", "GOU", "JIA", "TAIYANG", "YUELIANG", "SHUI", "HUO", "PENGYOU", "SHU", "HAI", "WANSHANG", "SHIJIAN", "REN"]
+        };
+
+        // Configuración
+        let config = {
+            size: 10,
+            wordCount: 8,
+            lang: 'espanol'
+        };
+
+        // Estado del juego
+        let grid = [];
+        let placedWords = []; // { word: "HOLA", found: false }
+        let selectedCells = []; // [{r, c}, ...]
+        let isSelecting = false;
+        let timerInterval;
+        let seconds = 0;
+
+        // Iniciar
+        function init() {
+            setDifficulty('medium'); // Default
+        }
+
+        function setDifficulty(diff) {
+            // UI Botones
+            ['easy', 'medium', 'hard'].forEach(d => {
+                const btn = document.getElementById(`btn-${d}`);
+                if (d === diff) {
+                    btn.className = "px-4 py-2 rounded-lg text-sm font-bold bg-brand text-white shadow-md transition";
+                } else {
+                    btn.className = "px-4 py-2 rounded-lg text-sm font-bold text-slate-500 hover:bg-slate-100 transition";
+                }
+            });
+
+            if (diff === 'easy') { config.size = 8; config.wordCount = 5; }
+            else if (diff === 'medium') { config.size = 12; config.wordCount = 10; }
+            else { config.size = 15; config.wordCount = 15; }
+
+            startGame();
+        }
+
+        function startGame() {
+            config.lang = document.getElementById('language-select').value;
+            
+            // Reset
+            document.getElementById('loading-overlay').classList.remove('hidden');
+            clearInterval(timerInterval);
+            seconds = 0;
+            document.getElementById('timer').innerText = "00:00";
+            
+            setTimeout(() => {
+                generateGrid();
+                renderGame();
+                startTimer();
+                document.getElementById('loading-overlay').classList.add('hidden');
+            }, 300); // Pequeño delay para la UI
+        }
+
+        // --- LÓGICA DE GENERACIÓN ---
+        function generateGrid() {
+            // 1. Matriz vacía
+            grid = Array(config.size).fill().map(() => Array(config.size).fill(''));
+            placedWords = [];
+
+            // 2. Seleccionar palabras aleatorias
+            let pool = [...wordBank[config.lang]].sort(() => 0.5 - Math.random());
+            let wordsToPlace = pool.slice(0, config.wordCount);
+
+            // 3. Colocar palabras
+            for (let word of wordsToPlace) {
+                placeWordInGrid(word);
+            }
+
+            // 4. Rellenar espacios vacíos
+            const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            for (let r = 0; r < config.size; r++) {
+                for (let c = 0; c < config.size; c++) {
+                    if (grid[r][c] === '') {
+                        grid[r][c] = letters.charAt(Math.floor(Math.random() * letters.length));
+                    }
+                }
+            }
+        }
+
+        function placeWordInGrid(word) {
+            // Intentar colocar la palabra en direcciones aleatorias
+            const directions = [
+                { dr: 0, dc: 1 },  // Horizontal
+                { dr: 1, dc: 0 },  // Vertical
+                { dr: 1, dc: 1 },  // Diagonal abajo-derecha
+                { dr: -1, dc: 1 }  // Diagonal arriba-derecha
+            ];
+
+            let placed = false;
+            let attempts = 0;
+
+            while (!placed && attempts < 100) {
+                const dir = directions[Math.floor(Math.random() * directions.length)];
+                const startR = Math.floor(Math.random() * config.size);
+                const startC = Math.floor(Math.random() * config.size);
+
+                // Verificar límites
+                const endR = startR + (dir.dr * (word.length - 1));
+                const endC = startC + (dir.dc * (word.length - 1));
+
+                if (endR >= 0 && endR < config.size && endC >= 0 && endC < config.size) {
+                    // Verificar colisiones
+                    let canPlace = true;
+                    for (let i = 0; i < word.length; i++) {
+                        const r = startR + (dir.dr * i);
+                        const c = startC + (dir.dc * i);
+                        if (grid[r][c] !== '' && grid[r][c] !== word[i]) {
+                            canPlace = false;
+                            break;
+                        }
+                    }
+
+                    if (canPlace) {
+                        // Colocar
+                        for (let i = 0; i < word.length; i++) {
+                            const r = startR + (dir.dr * i);
+                            const c = startC + (dir.dc * i);
+                            grid[r][c] = word[i];
+                        }
+                        placedWords.push({ word: word, found: false });
+                        placed = true;
+                    }
+                }
+                attempts++;
+            }
+        }
+
+        // --- RENDERIZADO ---
+        function renderGame() {
+            // 1. Grid HTML
+            const gridEl = document.getElementById('word-search-grid');
+            gridEl.innerHTML = '';
+            gridEl.style.gridTemplateColumns = `repeat(${config.size}, 1fr)`;
+            
+            // Ajustar tamaño celdas según tamaño grid (responsivo)
+            const cellSize = config.size > 12 ? '28px' : '36px';
+
+            for (let r = 0; r < config.size; r++) {
+                for (let c = 0; c < config.size; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'letter-cell';
+                    cell.style.width = cellSize;
+                    cell.style.height = cellSize;
+                    cell.style.fontSize = config.size > 12 ? '0.9rem' : '1.1rem';
+                    cell.innerText = grid[r][c];
+                    cell.dataset.row = r;
+                    cell.dataset.col = c;
+                    
+                    // Eventos Mouse/Touch
+                    cell.onmousedown = (e) => startSelection(r, c, e);
+                    cell.onmouseover = (e) => updateSelection(r, c, e);
+                    cell.onmouseup = endSelection;
+                    // Móvil
+                    cell.ontouchstart = (e) => { e.preventDefault(); startSelection(r, c, e); };
+                    cell.ontouchmove = (e) => { 
+                        e.preventDefault();
+                        const touch = e.touches[0];
+                        const target = document.elementFromPoint(touch.clientX, touch.clientY);
+                        if (target && target.classList.contains('letter-cell')) {
+                            const tr = parseInt(target.dataset.row);
+                            const tc = parseInt(target.dataset.col);
+                            updateSelection(tr, tc);
+                        }
+                    };
+                    cell.ontouchend = endSelection;
+
+                    gridEl.appendChild(cell);
+                }
+            }
+
+            // 2. Lista de Palabras
+            const listEl = document.getElementById('words-list');
+            listEl.innerHTML = '';
+            placedWords.forEach(w => {
+                const div = document.createElement('div');
+                div.className = `word-item bg-slate-50 px-3 py-2 rounded-lg text-slate-600 font-bold text-sm border border-slate-100 text-center shadow-sm ${w.found ? 'found' : ''}`;
+                div.innerText = w.word;
+                div.id = `word-${w.word}`;
+                listEl.appendChild(div);
+            });
+
+            // 3. Contadores
+            updateCounters();
+        }
+
+        // --- INTERACCIÓN ---
+        let startPos = null; // {r, c}
+
+        function startSelection(r, c) {
+            isSelecting = true;
+            startPos = { r, c };
+            updateSelection(r, c);
+        }
+
+        function updateSelection(r, c) {
+            if (!isSelecting) return;
+            
+            // Calcular línea recta desde startPos hasta (r, c)
+            selectedCells = getLineCells(startPos.r, startPos.c, r, c);
+            
+            // Renderizar visualmente
+            document.querySelectorAll('.letter-cell').forEach(el => el.classList.remove('selected'));
+            selectedCells.forEach(pos => {
+                const el = document.querySelector(`.letter-cell[data-row="${pos.r}"][data-col="${pos.c}"]`);
+                if (el) el.classList.add('selected');
+            });
+        }
+
+        function endSelection() {
+            if (!isSelecting) return;
+            isSelecting = false;
+
+            // Formar palabra
+            const word = selectedCells.map(pos => grid[pos.r][pos.c]).join('');
+            const reversed = word.split('').reverse().join('');
+
+            checkWord(word, reversed);
+            
+            // Limpiar selección visual
+            document.querySelectorAll('.letter-cell').forEach(el => el.classList.remove('selected'));
+            selectedCells = [];
+        }
+
+        function getLineCells(r1, c1, r2, c2) {
+            const cells = [];
+            const dr = r2 - r1;
+            const dc = c2 - c1;
+
+            // Validar que sea horizontal, vertical o diagonal perfecta
+            if (dr === 0 || dc === 0 || Math.abs(dr) === Math.abs(dc)) {
+                const steps = Math.max(Math.abs(dr), Math.abs(dc));
+                const stepR = dr === 0 ? 0 : dr / steps;
+                const stepC = dc === 0 ? 0 : dc / steps;
+
+                for (let i = 0; i <= steps; i++) {
+                    cells.push({ r: r1 + (stepR * i), c: c1 + (stepC * i) });
+                }
+            } else {
+                // Si no es línea recta válida, solo seleccionar el inicial (o nada)
+                cells.push({ r: r1, c: c1 });
+            }
+            return cells;
+        }
+
+        function checkWord(word, reversedWord) {
+            const target = placedWords.find(w => !w.found && (w.word === word || w.word === reversedWord));
+
+            if (target) {
+                target.found = true;
+                
+                // Marcar en la lista
+                const listEl = document.getElementById(`word-${target.word}`);
+                if(listEl) listEl.classList.add('found', 'bg-green-50', 'text-green-500', 'border-green-200');
+
+                // Marcar en el grid (Permanent green)
+                selectedCells.forEach(pos => {
+                    const el = document.querySelector(`.letter-cell[data-row="${pos.r}"][data-col="${pos.c}"]`);
+                    el.classList.add('found');
+                });
+
+                updateCounters();
+                checkWin();
+            }
+        }
+
+        function updateCounters() {
+            const found = placedWords.filter(w => w.found).length;
+            document.getElementById('found-count').innerText = found;
+            document.getElementById('total-count').innerText = placedWords.length;
+        }
+
+        function checkWin() {
+            if (placedWords.every(w => w.found)) {
+                clearInterval(timerInterval);
+                confetti({ particleCount: 150, spread: 70, origin: { y: 0.6 } });
+                
+                Swal.fire({
+                    title: '¡Sopa Completada!',
+                    text: `Has encontrado todas las palabras en ${formatTime(seconds)}.`,
+                    icon: 'success',
+                    confirmButtonText: 'Jugar otra vez',
+                    confirmButtonColor: '#0EA5E9'
+                }).then(() => {
+                    startGame();
+                });
+            }
+        }
+
+        // --- CRONÓMETRO ---
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                seconds++;
+                document.getElementById('timer').innerText = formatTime(seconds);
+            }, 1000);
+        }
+
+        function formatTime(s) {
+            const m = Math.floor(s / 60).toString().padStart(2, '0');
+            const sec = (s % 60).toString().padStart(2, '0');
+            return `${m}:${sec}`;
+        }
+
+        // Inicio
+        window.onload = init;
+
+    </script>
+</body>
+</html>

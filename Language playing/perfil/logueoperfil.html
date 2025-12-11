@@ -1,0 +1,426 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso - Language Playing</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuente Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            light: '#E0F2FE',
+                            DEFAULT: '#0EA5E9',
+                            dark: '#0284C7',
+                        }
+                    },
+                    animation: { 'float': 'float 6s ease-in-out infinite' },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0)' },
+                            '50%': { transform: 'translateY(-20px)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+        }
+        /* Ocultar scrollbar pero permitir scroll */
+        body::-webkit-scrollbar { width: 8px; }
+        body::-webkit-scrollbar-track { background: #f1f5f9; }
+        body::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        body::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body class="bg-slate-50 font-sans antialiased min-h-screen flex flex-col relative">
+
+    <!-- BARRA DE NAVEGACIÓN -->
+    <nav class="fixed w-full z-40 top-0 start-0 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between px-6 py-4">
+            <!-- Logo -->
+            <a href="#" class="flex items-center space-x-2 group">
+                <div class="bg-brand text-white p-2 rounded-xl group-hover:rotate-12 transition-transform shadow-lg shadow-brand/30">
+                    <i class="fa-solid fa-shapes text-xl"></i>
+                </div>
+                <span class="self-center text-2xl font-extrabold whitespace-nowrap text-slate-800 tracking-tight">
+                    Language<span class="text-brand">Playing</span>
+                </span>
+            </a>
+            
+            <!-- Botón Volver -->
+            <div class="hidden md:flex md:order-2 space-x-3">
+                 <a href="#" class="text-slate-500 hover:text-brand font-bold px-4 py-2 transition flex items-center gap-2 group">
+                    <i class="fa-solid fa-arrow-left group-hover:-translate-x-1 transition-transform"></i> Volver al Inicio
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ALERT DE MODO DEMO (Se muestra si falla la base de datos) -->
+    <div id="demo-alert" class="hidden fixed top-24 left-1/2 transform -translate-x-1/2 z-50 bg-amber-100 border-l-4 border-amber-500 text-amber-700 p-4 rounded shadow-lg max-w-lg w-full mx-4">
+        <div class="flex items-center justify-between">
+            <div class="flex items-center">
+                <i class="fa-solid fa-triangle-exclamation mr-3 text-xl"></i>
+                <div>
+                    <p class="font-bold">Modo Simulación Activado</p>
+                    <p class="text-sm">No se detectó configuración de base de datos. Puedes iniciar sesión con cualquier dato para probar la interfaz.</p>
+                </div>
+            </div>
+            <button onclick="document.getElementById('demo-alert').classList.add('hidden')" class="text-amber-500 hover:text-amber-700">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR PRINCIPAL -->
+    <div class="flex-grow flex items-center justify-center relative p-4 pt-32 pb-10">
+        <!-- Fondos Animados -->
+        <div class="absolute top-20 right-10 w-96 h-96 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-float"></div>
+        <div class="absolute bottom-10 left-10 w-96 h-96 bg-blue-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-float" style="animation-delay: 2s;"></div>
+
+        <!-- TARJETA -->
+        <div class="bg-white w-full max-w-4xl min-h-[600px] rounded-[2.5rem] shadow-2xl overflow-hidden relative flex flex-col md:flex-row z-10 border border-slate-100">
+            
+            <!-- LADO IZQUIERDO (Visual) -->
+            <div class="hidden md:flex w-1/2 bg-slate-900 text-white flex-col justify-center p-12 relative overflow-hidden">
+                <div class="absolute inset-0 bg-slate-800 opacity-50"></div>
+                <!-- Patrón decorativo CSS puro -->
+                <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(#ffffff 1px, transparent 1px); background-size: 20px 20px;"></div>
+                
+                <div class="absolute top-0 right-0 w-64 h-64 bg-brand rounded-full filter blur-[80px] opacity-20"></div>
+                <div class="relative z-10">
+                    <div class="mb-6 inline-flex items-center gap-2 bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm border border-white/10">
+                        <i class="fa-solid fa-shapes text-brand"></i> <span class="font-bold tracking-wide">Language Playing</span>
+                    </div>
+                    <h2 class="text-4xl font-extrabold mb-6 leading-tight">Aprende idiomas <br/> <span class="text-brand">jugando</span>.</h2>
+                    <p class="text-slate-400 text-lg mb-8">Guarda tu progreso, gana insignias y compite con amigos. ¡Es gratis!</p>
+                    
+                    <!-- Pequeñas stats visuales -->
+                    <div class="flex gap-4">
+                        <div class="bg-slate-800/50 p-3 rounded-lg backdrop-blur-sm border border-slate-700">
+                            <span class="block text-2xl font-bold text-white">10k+</span>
+                            <span class="text-xs text-slate-400">Estudiantes</span>
+                        </div>
+                        <div class="bg-slate-800/50 p-3 rounded-lg backdrop-blur-sm border border-slate-700">
+                            <span class="block text-2xl font-bold text-brand">4.8</span>
+                            <span class="text-xs text-slate-400">Calificación</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- LADO DERECHO (Formularios) -->
+            <div class="w-full md:w-1/2 bg-white p-8 md:p-12 relative flex flex-col justify-center">
+                
+                <!-- Switcher -->
+                <div class="flex justify-center mb-8">
+                    <div class="bg-slate-100 p-1 rounded-xl flex relative w-full max-w-[300px]">
+                        <div id="slider" class="absolute top-1 left-1 w-[calc(50%-4px)] h-[calc(100%-8px)] bg-white rounded-lg shadow-sm transition-all duration-300"></div>
+                        <button id="btn-switch-login" class="flex-1 py-2 text-sm font-bold text-slate-800 z-10 transition-colors">Iniciar Sesión</button>
+                        <button id="btn-switch-register" class="flex-1 py-2 text-sm font-bold text-slate-400 z-10 transition-colors">Registrarse</button>
+                    </div>
+                </div>
+
+                <!-- LOGIN -->
+                <form id="login-form" class="space-y-5 transition-all duration-300">
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-1">¡Hola de nuevo! 👋</h3>
+                        <p class="text-slate-400 text-sm">Continúa tu aprendizaje donde lo dejaste.</p>
+                    </div>
+                    
+                    <button type="button" id="btn-google-login" class="w-full py-3 px-4 border-2 border-slate-100 rounded-xl flex items-center justify-center gap-3 font-bold text-slate-600 hover:bg-slate-50 transition group">
+                        <i class="fa-brands fa-google text-red-500 text-lg group-hover:scale-110 transition-transform"></i> Entrar con Google
+                    </button>
+
+                    <div class="relative flex py-1 items-center">
+                        <div class="flex-grow border-t border-slate-100"></div><span class="flex-shrink-0 mx-4 text-slate-300 text-xs uppercase font-bold">O usa tu correo</span><div class="flex-grow border-t border-slate-100"></div>
+                    </div>
+                    
+                    <div class="space-y-4">
+                        <div class="relative">
+                            <i class="fa-regular fa-envelope absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="email" id="login-email" placeholder="Correo electrónico" class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 transition outline-none">
+                        </div>
+                        <div class="relative">
+                            <i class="fa-solid fa-lock absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                            <input type="password" id="login-pass" placeholder="Contraseña" class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-brand focus:ring-2 focus:ring-brand/20 transition outline-none">
+                        </div>
+                    </div>
+                    
+                    <div class="flex justify-end"><a href="#" class="text-xs font-bold text-brand hover:underline">¿Olvidaste tu contraseña?</a></div>
+                    <button type="submit" class="w-full bg-slate-900 text-white py-3.5 rounded-xl font-bold hover:bg-brand transition-colors shadow-lg shadow-brand/20">Entrar ahora</button>
+                </form>
+
+                <!-- REGISTRO -->
+                <form id="register-form" class="space-y-4 hidden opacity-0 transition-all duration-300">
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-900 mb-1">Crea tu cuenta 🚀</h3>
+                        <p class="text-slate-400 text-sm">Rápido, fácil y gratuito.</p>
+                    </div>
+                    
+                    <div class="relative">
+                        <i class="fa-regular fa-user absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                        <input type="text" id="reg-name" placeholder="Nombre completo" class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-brand outline-none" required>
+                    </div>
+
+                    <div class="relative">
+                        <i class="fa-regular fa-envelope absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                        <input type="email" id="reg-email" placeholder="Correo electrónico" class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-brand outline-none" required>
+                    </div>
+
+                    <div class="relative">
+                        <i class="fa-solid fa-lock absolute left-4 top-1/2 transform -translate-y-1/2 text-slate-400"></i>
+                        <input type="password" id="reg-pass" placeholder="Crear contraseña (mín 6 caracteres)" class="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:border-brand outline-none" required minlength="6">
+                    </div>
+                    
+                    <!-- Captcha Simulado -->
+                    <div class="mt-2 p-3 border border-slate-200 rounded-xl bg-slate-50 flex items-center justify-between cursor-pointer hover:bg-white transition select-none group" id="captcha-container">
+                        <div class="flex items-center gap-3">
+                            <div id="captcha-box" class="w-6 h-6 border-2 border-slate-300 rounded bg-white flex items-center justify-center group-hover:border-slate-400 transition"></div>
+                            <div>
+                                <span class="block text-sm font-semibold text-slate-700">No soy un robot</span>
+                                <span class="text-[10px] text-slate-400">Verificación de seguridad</span>
+                            </div>
+                        </div>
+                        <i class="fa-solid fa-shield-halved text-2xl text-slate-300 group-hover:text-brand transition"></i>
+                    </div>
+                    <input type="hidden" id="captcha-valid" value="false">
+
+                    <!-- Términos -->
+                    <div class="flex items-start gap-3 mt-2">
+                        <input id="terms" type="checkbox" required class="w-4 h-4 mt-1 border-slate-300 rounded bg-slate-50 focus:ring-brand cursor-pointer">
+                        <label for="terms" class="text-xs text-slate-500 font-medium cursor-pointer">
+                            Acepto los <a href="#" class="text-brand hover:underline font-bold">Términos</a>, Privacidad y Cookies.
+                        </label>
+                    </div>
+
+                    <button type="submit" class="w-full bg-brand text-white py-3.5 rounded-xl font-bold hover:bg-brand-dark transition-colors shadow-lg mt-4">Crear Cuenta</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Script Principal -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInWithPopup, GoogleAuthProvider, createUserWithEmailAndPassword, signInWithEmailAndPassword, updateProfile, onAuthStateChanged, signInWithCustomToken, signInAnonymously } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // =========================================================================
+        // LÓGICA DE SIMULACIÓN PARA QUE NO TE BLOQUEES
+        // =========================================================================
+        let app, auth, db, appId;
+        let isDemoMode = false; // Bandera para saber si estamos simulando
+
+        // 1. Intentar Configurar Firebase
+        try {
+            // Verificar si el entorno proporciona la configuración (Esto funciona aquí en la IA)
+            const firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+            appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+            if (firebaseConfig) {
+                // Si hay config, iniciamos normal
+                app = initializeApp(firebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                console.log("✅ Firebase conectado exitosamente.");
+                
+                // Autenticación inicial del entorno (necesario para que funcione la DB aquí)
+                const initAuth = async () => {
+                    try {
+                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                            await signInWithCustomToken(auth, __initial_auth_token);
+                        } else {
+                            await signInAnonymously(auth);
+                        }
+                    } catch(e) { console.log("Auth anónima iniciada"); }
+                };
+                initAuth();
+
+            } else {
+                // SI NO HAY CONFIG (Ej. Copiaste el código a tu PC y no configuraste las keys)
+                throw new Error("No hay configuración de Firebase");
+            }
+
+        } catch (e) {
+            // CAÍDA EN MODO DEMO - AQUÍ ESTÁ LA SOLUCIÓN A TU PROBLEMA
+            console.warn("⚠️ Entrando en MODO SIMULACIÓN. Error original:", e);
+            isDemoMode = true; 
+            document.getElementById('demo-alert').classList.remove('hidden');
+        }
+
+        // --- UI UTILS ---
+        const loginForm = document.getElementById('login-form');
+        const registerForm = document.getElementById('register-form');
+        const slider = document.getElementById('slider');
+        const btnLoginSwitch = document.getElementById('btn-switch-login');
+        const btnRegisterSwitch = document.getElementById('btn-switch-register');
+
+        function showRegister() {
+            loginForm.classList.add('hidden');
+            registerForm.classList.remove('hidden');
+            setTimeout(() => registerForm.classList.remove('opacity-0'), 50);
+            slider.style.transform = 'translateX(100%)';
+            btnRegisterSwitch.classList.replace('text-slate-400', 'text-slate-800');
+            btnLoginSwitch.classList.replace('text-slate-800', 'text-slate-400');
+        }
+
+        function showLogin() {
+            registerForm.classList.add('opacity-0');
+            setTimeout(() => {
+                registerForm.classList.add('hidden');
+                loginForm.classList.remove('hidden');
+            }, 300);
+            slider.style.transform = 'translateX(0)';
+            btnLoginSwitch.classList.replace('text-slate-400', 'text-slate-800');
+            btnRegisterSwitch.classList.replace('text-slate-800', 'text-slate-400');
+        }
+
+        btnLoginSwitch.addEventListener('click', showLogin);
+        btnRegisterSwitch.addEventListener('click', showRegister);
+
+        // --- CAPTCHA ---
+        const captchaBox = document.getElementById('captcha-box');
+        const captchaInput = document.getElementById('captcha-valid');
+        document.getElementById('captcha-container').addEventListener('click', () => {
+            if (captchaInput.value === "true") return;
+            captchaBox.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-brand"></i>';
+            setTimeout(() => {
+                captchaBox.innerHTML = '<i class="fa-solid fa-check text-green-500"></i>';
+                captchaBox.classList.replace('border-slate-300', 'border-green-500');
+                captchaInput.value = "true";
+            }, 600);
+        });
+
+        // =========================================================================
+        // MANEJO DEL ACCESO (REAL O SIMULADO)
+        // =========================================================================
+
+        // Función auxiliar para redirigir
+        function successRedirect(userName) {
+            Swal.fire({
+                icon: 'success',
+                title: `¡Bienvenido/a, ${userName}!`,
+                text: isDemoMode ? 'Modo Simulación: Acceso concedido.' : 'Accediendo a tu perfil...',
+                timer: 1500,
+                showConfirmButton: false
+            }).then(() => {
+                // REDIRECCIÓN: Asegúrate de que este archivo exista en tu carpeta
+                window.location.href = 'inicioperfil.html'; 
+            });
+        }
+
+        // 1. MANEJO DEL LOGIN
+        loginForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('login-email').value;
+            const pass = document.getElementById('login-pass').value;
+
+            if (isDemoMode) {
+                // SI ESTAMOS EN DEMO, DEJAMOS PASAR SIEMPRE
+                if(email && pass) {
+                    successRedirect("Usuario (Demo)");
+                } else {
+                    Swal.fire('Ups', 'Por favor llena los campos para probar.', 'warning');
+                }
+                return;
+            }
+
+            // SI HAY FIREBASE REAL
+            try {
+                await signInWithEmailAndPassword(auth, email, pass);
+                successRedirect("Usuario");
+            } catch (error) {
+                Swal.fire('Error', 'Correo o contraseña incorrectos.', 'error');
+            }
+        });
+
+        // 2. MANEJO DEL REGISTRO
+        registerForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const pass = document.getElementById('reg-pass').value;
+            const captcha = document.getElementById('captcha-valid').value;
+
+            if (captcha !== "true") return Swal.fire('Alto ahí', 'Verifica el captcha (no soy un robot).', 'warning');
+
+            if (isDemoMode) {
+                // SI ESTAMOS EN DEMO, REGISTRO FALSO EXITOSO
+                successRedirect(name);
+                return;
+            }
+
+            // SI HAY FIREBASE REAL
+            try {
+                const cred = await createUserWithEmailAndPassword(auth, email, pass);
+                await updateProfile(cred.user, { displayName: name });
+                
+                // Guardar datos en Firestore
+                const userRef = doc(db, 'artifacts', appId, 'users', cred.user.uid, 'profile', 'info');
+                await setDoc(userRef, {
+                    email: cred.user.email,
+                    displayName: name,
+                    photoURL: `https://api.dicebear.com/7.x/initials/svg?seed=${name}`,
+                    role: 'student',
+                    joinedAt: new Date().toISOString()
+                });
+
+                successRedirect(name);
+            } catch (error) {
+                let msg = error.message;
+                if(error.code === 'auth/email-already-in-use') msg = "Este correo ya está registrado.";
+                if(error.code === 'auth/weak-password') msg = "La contraseña es muy corta.";
+                Swal.fire('Error', msg, 'error');
+            }
+        });
+
+        // 3. MANEJO DE GOOGLE
+        const handleGoogle = async () => {
+            if (isDemoMode) {
+                successRedirect("Usuario Google (Demo)");
+                return;
+            }
+
+            try {
+                const provider = new GoogleAuthProvider();
+                const result = await signInWithPopup(auth, provider);
+                successRedirect(result.user.displayName);
+            } catch (error) {
+                console.error(error);
+                // Si falla por API Key, damos un mensaje amable y sugerimos el modo demo implícitamente
+                Swal.fire({
+                    icon: 'error',
+                    title: 'No se pudo conectar',
+                    text: 'Hubo un problema con Google. Intenta usar el registro por correo en modo prueba.'
+                });
+            }
+        };
+
+        document.getElementById('btn-google-login').addEventListener('click', handleGoogle);
+
+    </script>
+</body>
+</html>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Perfil - Language Playing</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuente Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Outfit', 'sans-serif'] },
+                    colors: {
+                        brand: {
+                            light: '#E0F2FE',
+                            DEFAULT: '#0EA5E9',
+                            dark: '#0284C7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .glass-nav {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased min-h-screen flex flex-col">
+
+    <!-- NAV -->
+    <nav class="fixed w-full z-50 top-0 start-0 glass-nav transition-all duration-300">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between px-6 py-4">
+            <a href="index.html" class="flex items-center space-x-2 group">
+                <div class="bg-brand text-white p-2 rounded-xl"><i class="fa-solid fa-shapes text-xl"></i></div>
+                <span class="self-center text-2xl font-extrabold text-slate-800 tracking-tight">Language<span class="text-brand">Playing</span></span>
+            </a>
+            
+            <button data-collapse-toggle="navbar-sticky" type="button" class="md:hidden p-2 text-slate-500" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            
+            <div class="hidden w-full md:flex md:w-auto md:order-1" id="navbar-sticky">
+                <ul class="flex flex-col p-4 md:p-0 mt-4 font-medium border border-slate-100 rounded-lg bg-slate-50 md:space-x-6 md:flex-row md:mt-0 md:border-0 md:bg-transparent items-center">
+                    <li><a href="index.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Inicio</a></li>
+                    <li><a href="cursos.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Cursos</a></li>
+                    <li><a href="carrito.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition"><i class="fa-solid fa-cart-shopping text-lg"></i></a></li>
+                    <li>
+                        <a href="miperfil.html" class="block py-2 px-3 text-brand transition" title="Mi Perfil">
+                            <div class="w-8 h-8 rounded-full bg-brand/10 flex items-center justify-center overflow-hidden border-2 border-brand">
+                                <i class="fa-solid fa-user text-brand"></i>
+                            </div>
+                        </a>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="hidden md:flex md:order-2 space-x-3">
+                <button onclick="logout()" class="text-red-500 hover:text-red-700 font-bold px-4 py-2 transition flex items-center gap-2 text-sm border border-red-100 rounded-xl hover:bg-red-50">
+                    <i class="fa-solid fa-right-from-bracket"></i> Cerrar Sesión
+                </button>
+            </div>
+        </div>
+        
+        <div class="hidden md:hidden bg-white border-t shadow-2xl absolute w-full" id="mobile-menu">
+            <ul class="flex flex-col p-4 font-medium space-y-2">
+                <li><a href="index.html" class="block py-3 px-4 text-slate-700">Inicio</a></li>
+                <li><a href="cursos.html" class="block py-3 px-4 text-slate-700">Cursos</a></li>
+                <li><a href="carrito.html" class="block py-3 px-4 text-slate-700">Carrito</a></li>
+                <li><a href="miperfil.html" class="block py-3 px-4 text-brand font-bold bg-blue-50 rounded-xl">Mi Perfil</a></li>
+                <li class="pt-2 border-t border-slate-100"><button onclick="logout()" class="block w-full text-center text-red-500 font-bold py-3">Cerrar Sesión</button></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow pt-32 pb-20 px-4">
+        <div class="max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-3 gap-8">
+            
+            <!-- COLUMNA IZQUIERDA: Tarjeta de Perfil & Avatar -->
+            <div class="lg:col-span-1 space-y-6">
+                
+                <!-- Tarjeta Principal -->
+                <div class="bg-white rounded-[2rem] shadow-xl shadow-slate-200/50 border border-slate-100 p-6 flex flex-col items-center text-center relative overflow-hidden">
+                    <!-- Fondo diferente para resaltar el estilo Aventurero -->
+                    <div class="absolute top-0 left-0 w-full h-24 bg-gradient-to-r from-orange-400 to-amber-400 z-0"></div>
+                    
+                    <!-- Avatar (Estilo Aventurero) -->
+                    <div class="relative z-10 mt-8 mb-4 group cursor-pointer transition-transform hover:scale-105" onclick="openAvatarEditor()">
+                        <div class="w-40 h-40 rounded-3xl border-4 border-white shadow-md bg-amber-50 overflow-hidden relative rotate-3 group-hover:rotate-0 transition-transform">
+                            <!-- Placeholder inicial -->
+                            <img id="user-avatar" src="https://api.dicebear.com/9.x/adventurer/svg?seed=Felix&backgroundColor=b6e3f4" alt="Avatar" class="w-full h-full object-cover">
+                        </div>
+                        <div class="absolute bottom-[-10px] right-[-10px] bg-white p-3 rounded-full shadow-lg border border-slate-100 text-brand group-hover:bg-brand group-hover:text-white transition z-20">
+                            <i class="fa-solid fa-pencil"></i>
+                        </div>
+                    </div>
+
+                    <h2 id="user-name" class="text-2xl font-extrabold text-slate-900 z-10">Cargando...</h2>
+                    <p id="user-username" class="text-slate-400 text-sm mb-4 z-10">@usuario</p>
+                    
+                    <div class="flex items-center gap-2 text-sm text-slate-500 mb-6 z-10 font-medium bg-slate-50 px-3 py-1 rounded-full border border-slate-100">
+                        <i class="fa-regular fa-calendar"></i> Se unió en <span id="user-joined">2025</span>
+                    </div>
+
+                    <!-- Idiomas -->
+                    <div class="w-full border-t border-slate-100 pt-4">
+                        <p class="text-xs font-bold text-slate-400 uppercase mb-3 tracking-wider">Idiomas</p>
+                        <div class="flex gap-2 justify-center" id="lang-list">
+                            <a href="cursos.html" class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center text-slate-400 border-2 border-dashed border-slate-300 hover:border-brand hover:text-brand transition cursor-pointer" title="Agregar Curso">
+                                <i class="fa-solid fa-plus"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Estadísticas Rápidas -->
+                <div class="bg-white rounded-3xl border border-slate-200 p-4 grid grid-cols-2 gap-4">
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                        <i class="fa-solid fa-fire text-orange-500 text-2xl"></i>
+                        <div class="text-left">
+                            <div class="text-xl font-extrabold text-slate-800" id="stat-streak">0</div>
+                            <div class="text-xs text-slate-400 font-bold uppercase tracking-wide">Racha</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                        <i class="fa-solid fa-bolt text-yellow-400 text-2xl"></i>
+                        <div class="text-left">
+                            <div class="text-xl font-extrabold text-slate-800" id="stat-xp">0</div>
+                            <div class="text-xs text-slate-400 font-bold uppercase tracking-wide">XP Total</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                        <i class="fa-solid fa-shield-halved text-slate-400 text-2xl"></i>
+                        <div class="text-left">
+                            <div class="text-lg font-bold text-slate-800 text-sm">Sin Liga</div>
+                            <div class="text-xs text-slate-400 font-bold uppercase tracking-wide">Liga</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-3 p-3 rounded-2xl bg-slate-50 border border-slate-100">
+                        <i class="fa-solid fa-crown text-yellow-500 text-2xl"></i>
+                        <div class="text-left">
+                            <div class="text-xl font-extrabold text-slate-800">0</div>
+                            <div class="text-xs text-slate-400 font-bold uppercase tracking-wide">Coronas</div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- COLUMNA DERECHA -->
+            <div class="lg:col-span-2 space-y-8">
+                <!-- Logros -->
+                <div class="bg-white rounded-[2rem] border border-slate-200 p-8">
+                    <div class="flex justify-between items-center mb-6">
+                        <h3 class="text-xl font-bold text-slate-900">Logros</h3>
+                    </div>
+                    <div class="text-center py-10 opacity-70">
+                        <div class="w-24 h-24 bg-slate-100 rounded-full flex items-center justify-center mx-auto mb-4 text-4xl text-slate-300">
+                            <i class="fa-solid fa-trophy"></i>
+                        </div>
+                        <h4 class="font-bold text-slate-700 text-lg">Aún no hay logros</h4>
+                        <p class="text-slate-500 text-sm max-w-xs mx-auto mt-2">Completa lecciones para desbloquear medallas.</p>
+                        <a href="cursos.html" class="inline-block mt-4 text-brand font-bold hover:underline">Ir a aprender</a>
+                    </div>
+                </div>
+
+                <!-- Amigos -->
+                <div class="bg-white rounded-[2rem] border border-slate-200 p-8">
+                    <h3 class="text-xl font-bold text-slate-900 mb-6">Amigos</h3>
+                    <div class="text-center py-8">
+                        <div class="flex justify-center -space-x-4 mb-4">
+                            <div class="w-12 h-12 rounded-full bg-slate-200 border-2 border-white flex items-center justify-center text-slate-400"><i class="fa-solid fa-user"></i></div>
+                            <div class="w-12 h-12 rounded-full bg-slate-100 border-2 border-white flex items-center justify-center text-slate-300"><i class="fa-solid fa-user"></i></div>
+                            <div class="w-12 h-12 rounded-full bg-slate-50 border-2 border-white flex items-center justify-center text-brand font-bold text-xl"><i class="fa-solid fa-plus"></i></div>
+                        </div>
+                        <p class="text-slate-500 font-medium">¡Aprender es mejor con amigos!</p>
+                        <button class="mt-4 px-6 py-2 border-2 border-slate-200 rounded-xl font-bold text-brand uppercase tracking-wider hover:bg-slate-50 transition text-sm">
+                            Buscar amigos
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- MODAL EDITOR DE AVATAR (ESTILO AVENTURERO RECARGADO) -->
+    <div id="avatar-modal" class="fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-sm hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-lg overflow-hidden transform transition-all scale-100">
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+                <h3 class="text-xl font-extrabold text-slate-800">Diseña tu Aventurero 🏹</h3>
+                <button onclick="closeAvatarEditor()" class="text-slate-400 hover:text-slate-600 text-xl"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="p-8 flex flex-col items-center">
+                <!-- Preview -->
+                <div class="w-48 h-48 bg-amber-50 rounded-3xl mb-8 border-8 border-white shadow-xl overflow-hidden relative ring-4 ring-slate-50">
+                    <img id="avatar-preview-img" src="" class="w-full h-full object-cover">
+                </div>
+
+                <!-- Controles -->
+                <div class="w-full space-y-6 h-64 overflow-y-auto pr-2 custom-scroll">
+                    <!-- Randomizar -->
+                    <div class="flex gap-4 items-center bg-slate-50 p-3 rounded-xl border border-slate-200">
+                        <button onclick="randomizeAvatar()" class="flex-1 bg-white border border-slate-200 py-2 rounded-lg font-bold text-slate-600 hover:text-brand hover:border-brand transition flex items-center justify-center gap-2 shadow-sm">
+                            <i class="fa-solid fa-dice"></i> ¡Al Azar!
+                        </button>
+                    </div>
+
+                    <!-- Piel -->
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 uppercase mb-2 block tracking-wider">Tono de Piel</label>
+                        <div class="flex gap-3 justify-center flex-wrap">
+                            <button onclick="setAvatarAttr('skinColor', 'f2d3b1')" class="w-8 h-8 rounded-full bg-[#f2d3b1] ring-2 ring-slate-200 focus:ring-brand hover:scale-110 transition"></button>
+                            <button onclick="setAvatarAttr('skinColor', 'ecad80')" class="w-8 h-8 rounded-full bg-[#ecad80] ring-2 ring-slate-200 focus:ring-brand hover:scale-110 transition"></button>
+                            <button onclick="setAvatarAttr('skinColor', 'd08b5b')" class="w-8 h-8 rounded-full bg-[#d08b5b] ring-2 ring-slate-200 focus:ring-brand hover:scale-110 transition"></button>
+                            <button onclick="setAvatarAttr('skinColor', 'ae5d29')" class="w-8 h-8 rounded-full bg-[#ae5d29] ring-2 ring-slate-200 focus:ring-brand hover:scale-110 transition"></button>
+                            <button onclick="setAvatarAttr('skinColor', '9e5622')" class="w-8 h-8 rounded-full bg-[#9e5622] ring-2 ring-slate-200 focus:ring-brand hover:scale-110 transition"></button>
+                        </div>
+                    </div>
+
+                    <!-- Cabello -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs font-bold text-slate-400 uppercase mb-1 block">Peinado</label>
+                            <select onchange="setAvatarAttr('hair', this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-brand">
+                                <option value="short01">Corto 1</option>
+                                <option value="short02">Corto 2</option>
+                                <option value="short03">Corto 3</option>
+                                <option value="long01">Largo 1</option>
+                                <option value="long02">Largo 2</option>
+                                <option value="curls">Rizos</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-400 uppercase mb-1 block">Color Pelo</label>
+                            <select onchange="setAvatarAttr('hairColor', this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-brand">
+                                <option value="0e0e0e">Negro</option>
+                                <option value="855a45">Castaño</option>
+                                <option value="e1c16e">Rubio</option>
+                                <option value="d65d28">Pelirrojo</option>
+                                <option value="2c475d">Azul</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Expresiones (¡Aquí está lo chistoso!) -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="text-xs font-bold text-slate-400 uppercase mb-1 block">Ojos</label>
+                            <select onchange="setAvatarAttr('eyes', this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-brand">
+                                <option value="variant01">Normales</option>
+                                <option value="variant02">Sorprendido</option>
+                                <option value="variant05">Cansado</option>
+                                <option value="variant09">Sospechoso</option>
+                                <option value="variant12">Enojado</option>
+                                <option value="variant16">Guiño</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="text-xs font-bold text-slate-400 uppercase mb-1 block">Boca</label>
+                            <select onchange="setAvatarAttr('mouth', this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-brand">
+                                <option value="variant01">Sonrisa</option>
+                                <option value="variant02">Neutra</option>
+                                <option value="variant06">Triste</option>
+                                <option value="variant10">Grito</option>
+                                <option value="variant14">Bigote</option>
+                                <option value="variant26">Dientes</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Lentes -->
+                    <div>
+                        <label class="text-xs font-bold text-slate-400 uppercase mb-1 block">Accesorios</label>
+                        <select onchange="setAvatarAttr('glasses', this.value)" class="w-full p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:border-brand">
+                            <option value="none">Sin Lentes</option>
+                            <option value="variant01">Redondos</option>
+                            <option value="variant02">Cuadrados</option>
+                            <option value="variant03">Gafas Sol</option>
+                        </select>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="p-6 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
+                <button onclick="closeAvatarEditor()" class="px-6 py-2.5 rounded-xl font-bold text-slate-500 hover:bg-slate-200 transition">Cancelar</button>
+                <button onclick="saveAvatar()" class="px-6 py-2.5 rounded-xl font-bold text-white bg-brand hover:bg-brand-dark transition shadow-lg shadow-brand/20">Guardar Personaje</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LOGICA -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuración Firebase (Manual para evitar errores)
+        let firebaseConfig = typeof __firebase_config !== 'undefined' ? JSON.parse(__firebase_config) : null;
+        if (!firebaseConfig) {
+            firebaseConfig = {
+                apiKey: "TU_API_KEY",
+                authDomain: "language-playing.firebaseapp.com",
+                projectId: "language-playing",
+                appId: "1:123456789:web:abcdef"
+            };
+        }
+
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        let currentUser = null;
+        
+        // Estilo 'Adventurer' (El gracioso original)
+        let currentAvatarConfig = {
+            seed: 'Felix',
+            skinColor: 'ecad80',
+            hair: 'short01',
+            hairColor: '855a45',
+            eyes: 'variant01',
+            mouth: 'variant01',
+            glasses: 'none',
+            backgroundColor: 'b6e3f4' 
+        };
+
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                currentUser = user;
+                await loadUserProfile(user.uid);
+            } else {
+                window.location.href = '../Perfil/logueoperfil.html';
+            }
+        });
+
+        async function loadUserProfile(uid) {
+            try {
+                const userRef = doc(db, 'artifacts', appId, 'users', uid, 'profile', 'info');
+                const snap = await getDoc(userRef);
+                const statsRef = doc(db, 'artifacts', appId, 'users', uid, 'gameStats', 'main');
+                const statsSnap = await getDoc(statsRef);
+
+                if (snap.exists()) {
+                    const data = snap.data();
+                    document.getElementById('user-name').innerText = data.displayName || 'Estudiante';
+                    document.getElementById('user-username').innerText = '@' + (data.email ? data.email.split('@')[0] : 'usuario');
+                    document.getElementById('user-joined').innerText = new Date(data.joinedAt).getFullYear();
+                    
+                    if(data.avatarConfig) {
+                        currentAvatarConfig = data.avatarConfig;
+                    }
+                    updateAvatarDisplay();
+                }
+
+                if (statsSnap.exists()) {
+                    const stats = statsSnap.data();
+                    document.getElementById('stat-xp').innerText = stats.xp || 0;
+                    document.getElementById('stat-streak').innerText = stats.streak || 0;
+                }
+            } catch (e) {
+                console.error("Error cargando perfil:", e);
+            }
+        }
+
+        // --- AVATAR LOGIC (Adventurer) ---
+        function getAvatarUrl(config) {
+            let url = `https://api.dicebear.com/9.x/adventurer/svg?seed=${config.seed}`;
+            url += `&skinColor=${config.skinColor}`;
+            url += `&hair=${config.hair}`;
+            url += `&hairColor=${config.hairColor}`;
+            url += `&eyes=${config.eyes}`;
+            url += `&mouth=${config.mouth}`;
+            
+            if(config.glasses !== 'none') {
+                url += `&glasses=${config.glasses}&glassesProbability=100`;
+            } else {
+                url += `&glassesProbability=0`;
+            }
+            
+            url += `&backgroundColor=${config.backgroundColor}`;
+            return url;
+        }
+
+        function updateAvatarDisplay() {
+            const url = getAvatarUrl(currentAvatarConfig);
+            document.getElementById('user-avatar').src = url;
+            document.getElementById('avatar-preview-img').src = url;
+        }
+
+        // --- EDITOR INTERACTION ---
+        window.openAvatarEditor = () => {
+            document.getElementById('avatar-modal').classList.remove('hidden');
+        };
+
+        window.closeAvatarEditor = () => {
+            document.getElementById('avatar-modal').classList.add('hidden');
+        };
+
+        window.setAvatarAttr = (attr, value) => {
+            currentAvatarConfig[attr] = value;
+            updateAvatarDisplay();
+        };
+
+        window.randomizeAvatar = () => {
+            const randomSeeds = ['Felix', 'Aneka', 'Willow', 'Oliver', 'Molly', 'Jack', 'Luna', 'Max', 'Gizmo', 'Bella'];
+            currentAvatarConfig.seed = randomSeeds[Math.floor(Math.random() * randomSeeds.length)];
+            
+            // Randomizar algunos rasgos también para que sea más divertido
+            const eyes = ['variant01', 'variant02', 'variant09', 'variant12', 'variant16'];
+            const mouths = ['variant01', 'variant02', 'variant06', 'variant10', 'variant14', 'variant26'];
+            
+            currentAvatarConfig.eyes = eyes[Math.floor(Math.random() * eyes.length)];
+            currentAvatarConfig.mouth = mouths[Math.floor(Math.random() * mouths.length)];
+            
+            updateAvatarDisplay();
+        };
+
+        window.saveAvatar = async () => {
+            if (!currentUser) return;
+            const url = getAvatarUrl(currentAvatarConfig);
+            
+            try {
+                const userRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'profile', 'info');
+                await updateDoc(userRef, {
+                    photoURL: url,
+                    avatarConfig: currentAvatarConfig
+                });
+                
+                Swal.fire({
+                    icon: 'success',
+                    title: '¡Personaje guardado!',
+                    timer: 1500,
+                    showConfirmButton: false,
+                    confirmButtonColor: '#0EA5E9'
+                });
+                closeAvatarEditor();
+            } catch (e) {
+                Swal.fire('Error', 'No se pudo guardar.', 'error');
+            }
+        };
+
+        window.logout = () => {
+            signOut(auth).then(() => window.location.href = '../Perfil/logueoperfil.html');
+        };
+
+    </script>
+</body>
+</html>

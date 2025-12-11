@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafíos Diarios - Language Playing</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuente Outfit & Press Start 2P -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Confetti JS -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        arcade: ['"Press Start 2P"', 'cursive'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#E0F2FE',
+                            DEFAULT: '#0EA5E9',
+                            dark: '#0284C7',
+                        },
+                        gold: '#F59E0B',
+                        fire: '#EF4444',
+                        xp: '#8B5CF6'
+                    },
+                    animation: {
+                        'pulse-glow': 'pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                    },
+                    keyframes: {
+                        'pulse-glow': {
+                            '0%, 100%': { opacity: 1, filter: 'brightness(100%)' },
+                            '50%': { opacity: .8, filter: 'brightness(120%)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden selection:bg-brand selection:text-white">
+
+    <!-- BARRA DE NAVEGACIÓN -->
+    <nav class="fixed w-full z-50 top-0 start-0 bg-white/90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between px-6 py-4">
+            <a href="../../interfaz/index.html" class="flex items-center space-x-2 group">
+                <div class="bg-brand text-white p-2 rounded-xl">
+                    <i class="fa-solid fa-shapes text-xl"></i>
+                </div>
+                <span class="self-center text-2xl font-extrabold whitespace-nowrap text-slate-800 tracking-tight">
+                    Language<span class="text-brand">Playing</span>
+                </span>
+            </a>
+            
+            <button data-collapse-toggle="navbar-sticky" type="button" class="md:hidden p-2 text-slate-500 rounded-lg hover:bg-slate-100" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            
+            <div class="hidden w-full md:flex md:w-auto md:order-1" id="navbar-sticky">
+                <ul class="flex flex-col p-4 md:p-0 mt-4 font-medium border border-slate-100 rounded-lg bg-slate-50 md:space-x-6 md:flex-row md:mt-0 md:border-0 md:bg-transparent">
+                    <li><a href="../../interfaz/index.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Inicio</a></li>
+                    <li><a href="../juegos.html" class="block py-2 px-3 text-brand font-bold">Arcade</a></li>
+                    <li><a href="../../perfil/iniciodeperfil.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Mi Perfil</a></li>
+                </ul>
+            </div>
+            
+            <!-- Widget de Nivel (Real) -->
+            <div class="hidden md:flex md:order-2 items-center gap-4">
+                <div class="flex items-center gap-2 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+                    <i class="fa-solid fa-star text-gold"></i>
+                    <span class="font-bold text-slate-700" id="user-level-display">Nivel 1</span>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+                    <i class="fa-solid fa-bolt text-brand"></i>
+                    <span class="font-bold text-slate-700" id="user-xp-display">0 XP</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="hidden md:hidden bg-white border-t" id="mobile-menu">
+            <ul class="flex flex-col p-4 font-medium">
+                <li><a href="../../interfaz/index.html" class="block py-2 px-3">Inicio</a></li>
+                <li><a href="../juegos.html" class="block py-2 px-3 text-brand font-bold">Arcade</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="pt-32 pb-12 px-4 max-w-7xl mx-auto min-h-screen flex flex-col items-center">
+        
+        <!-- Encabezado -->
+        <div class="text-center mb-12 w-full max-w-4xl">
+            <a href="../juegos.html" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-brand mb-4 transition-colors">
+                <i class="fa-solid fa-arrow-left"></i> Volver al Arcade
+            </a>
+            <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 mb-2">
+                Zona de <span class="text-transparent bg-clip-text bg-gradient-to-r from-fire to-orange-500 animate-pulse-glow">Retos</span>
+            </h1>
+            <p class="text-slate-500 text-lg">Acumula XP real y sube de nivel completando estas misiones.</p>
+
+            <div class="mt-6 inline-block">
+                <select id="language-select" class="px-6 py-2 rounded-full border-2 border-slate-200 font-bold text-slate-700 focus:border-brand outline-none cursor-pointer hover:bg-slate-50 transition">
+                    <option value="espanol">🇪🇸 Español</option>
+                    <option value="ingles">🇬🇧 Inglés</option>
+                    <option value="frances">🇫🇷 Francés</option>
+                    <option value="aleman">🇩🇪 Alemán</option>
+                    <option value="italiano">🇮🇹 Italiano</option>
+                    <option value="portugues">🇧🇷 Portugués</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- BARRA DE PROGRESO DE NIVEL (REAL) -->
+        <div class="w-full max-w-3xl mb-12">
+            <div class="flex justify-between mb-2 text-sm font-bold text-slate-500">
+                <span id="level-start">Nivel 1</span>
+                <span id="xp-progress-text">0 / 100 XP</span>
+                <span id="level-next">Nivel 2</span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-4 overflow-hidden shadow-inner">
+                <div id="xp-bar" class="bg-gradient-to-r from-brand to-purple-500 h-4 rounded-full transition-all duration-1000 ease-out" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <!-- GRID DE MISIONES (NUEVAS DINÁMICAS) -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 w-full max-w-6xl">
+
+            <!-- DINÁMICA 1: ORDENAR FRASE -->
+            <div class="bg-white rounded-[2.5rem] p-8 shadow-xl border border-slate-100 hover:border-blue-300 hover:shadow-2xl transition-all group relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-blue-50 rounded-bl-full -mr-10 -mt-10 z-0"></div>
+                <div class="relative z-10 flex flex-col h-full">
+                    <div class="w-16 h-16 bg-blue-100 rounded-2xl flex items-center justify-center text-3xl text-brand mb-6 group-hover:rotate-12 transition-transform">
+                        <i class="fa-solid fa-puzzle-piece"></i>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-slate-900 mb-2">Ordena la Frase</h3>
+                    <p class="text-slate-500 text-sm mb-6 flex-grow">Arrastra la lógica. Pon las palabras en el orden correcto para formar una oración con sentido.</p>
+                    
+                    <div class="flex items-center justify-between mt-auto">
+                        <span class="text-xs font-bold bg-blue-50 text-blue-600 px-3 py-1 rounded-full">+50 XP</span>
+                        <button onclick="startGame('syntax')" class="bg-slate-900 text-white w-12 h-12 rounded-full flex items-center justify-center hover:bg-brand transition-colors shadow-lg">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DINÁMICA 2: DICTADO (AUDIO) -->
+            <div class="bg-white rounded-[2.5rem] p-8 shadow-xl border border-slate-100 hover:border-purple-300 hover:shadow-2xl transition-all group relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-purple-50 rounded-bl-full -mr-10 -mt-10 z-0"></div>
+                <div class="relative z-10 flex flex-col h-full">
+                    <div class="w-16 h-16 bg-purple-100 rounded-2xl flex items-center justify-center text-3xl text-purple-600 mb-6 group-hover:scale-110 transition-transform">
+                        <i class="fa-solid fa-headphones-simple"></i>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-slate-900 mb-2">El Oído Espía</h3>
+                    <p class="text-slate-500 text-sm mb-6 flex-grow">Entrenamiento auditivo. Escucha la frase oculta y transcríbela exactamente como suena.</p>
+                    
+                    <div class="flex items-center justify-between mt-auto">
+                        <span class="text-xs font-bold bg-purple-50 text-purple-600 px-3 py-1 rounded-full">+80 XP</span>
+                        <button onclick="startGame('listening')" class="bg-slate-900 text-white w-12 h-12 rounded-full flex items-center justify-center hover:bg-purple-600 transition-colors shadow-lg">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DINÁMICA 3: INTRUSA (LÓGICA) -->
+            <div class="bg-white rounded-[2.5rem] p-8 shadow-xl border border-slate-100 hover:border-orange-300 hover:shadow-2xl transition-all group relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-32 h-32 bg-orange-50 rounded-bl-full -mr-10 -mt-10 z-0"></div>
+                <div class="relative z-10 flex flex-col h-full">
+                    <div class="w-16 h-16 bg-orange-100 rounded-2xl flex items-center justify-center text-3xl text-orange-500 mb-6 group-hover:rotate-[-12deg] transition-transform">
+                        <i class="fa-solid fa-magnifying-glass-location"></i>
+                    </div>
+                    <h3 class="text-2xl font-extrabold text-slate-900 mb-2">La Intrusa</h3>
+                    <p class="text-slate-500 text-sm mb-6 flex-grow">Deducción semántica. Te damos 4 palabras, pero una no pertenece al grupo. ¿Cuál es?</p>
+                    
+                    <div class="flex items-center justify-between mt-auto">
+                        <span class="text-xs font-bold bg-orange-50 text-orange-600 px-3 py-1 rounded-full">+40 XP</span>
+                        <button onclick="startGame('intruder')" class="bg-slate-900 text-white w-12 h-12 rounded-full flex items-center justify-center hover:bg-orange-500 transition-colors shadow-lg">
+                            <i class="fa-solid fa-play"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- LOGICA DEL JUEGO Y BASE DE DATOS -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuración Firebase
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        let userStats = { xp: 0, level: 1, streak: 0 };
+        let currentUser = null;
+
+        // Autenticación
+        const initAuth = async () => {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+        };
+
+        // Escuchar datos del usuario en tiempo real
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if (user) {
+                const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'gameStats', 'main');
+                
+                // Suscribirse a cambios en XP/Nivel
+                onSnapshot(userRef, (docSnap) => {
+                    if (docSnap.exists()) {
+                        userStats = docSnap.data();
+                        updateUI();
+                    } else {
+                        // Crear stats iniciales si no existen
+                        setDoc(userRef, { xp: 0, level: 1, streak: 0, lastPlayed: null });
+                    }
+                });
+            }
+        });
+
+        // Actualizar Interfaz con datos reales
+        function updateUI() {
+            // Calcular nivel basado en XP (cada 500 XP es un nivel, por ejemplo)
+            const xpForNextLevel = userStats.level * 500;
+            const progress = (userStats.xp % 500) / 500 * 100;
+
+            document.getElementById('user-level-display').innerText = `Nivel ${userStats.level}`;
+            document.getElementById('user-xp-display').innerText = `${userStats.xp} XP`;
+            
+            document.getElementById('level-start').innerText = `Nivel ${userStats.level}`;
+            document.getElementById('level-next').innerText = `Nivel ${userStats.level + 1}`;
+            document.getElementById('xp-progress-text').innerText = `${userStats.xp % 500} / 500 XP`;
+            document.getElementById('xp-bar').style.width = `${progress}%`;
+        }
+
+        // Función global para ganar XP
+        window.awardXP = async (amount) => {
+            if (!currentUser) return;
+            
+            const userRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'gameStats', 'main');
+            
+            // Animación de confeti
+            confetti({
+                particleCount: 150,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+
+            // Actualizar DB
+            // Check si sube de nivel
+            let newXp = userStats.xp + amount;
+            let newLevel = Math.floor(newXp / 500) + 1;
+
+            await updateDoc(userRef, {
+                xp: increment(amount),
+                level: newLevel
+            });
+
+            Swal.fire({
+                title: `¡+${amount} XP!`,
+                text: 'Progreso guardado correctamente.',
+                icon: 'success',
+                timer: 2000,
+                showConfirmButton: false
+            });
+        };
+
+        initAuth();
+    </script>
+
+    <!-- LÓGICA DE LOS JUEGOS -->
+    <script>
+        // Base de datos de contenido
+        const gamesDB = {
+            espanol: {
+                syntax: { sentence: "Yo quiero comer una manzana", scrambled: ["manzana", "comer", "Yo", "una", "quiero"] },
+                listening: { text: "Buenos días amigo", hint: "Saludo matutino" },
+                intruder: { words: ["Rojo", "Azul", "Mesa", "Verde"], answer: "Mesa", hint: "No es un color" }
+            },
+            ingles: {
+                syntax: { sentence: "The cat is on the table", scrambled: ["table", "on", "The", "is", "cat", "the"] },
+                listening: { text: "Where is the library", hint: "Asking for location" },
+                intruder: { words: ["Apple", "Banana", "Car", "Orange"], answer: "Car", hint: "Not a fruit" }
+            },
+            frances: {
+                syntax: { sentence: "Je suis très heureux", scrambled: ["heureux", "Je", "très", "suis"] },
+                listening: { text: "Merci beaucoup", hint: "Agradecimiento" },
+                intruder: { words: ["Lundi", "Mardi", "Pomme", "Jeudi"], answer: "Pomme", hint: "No es un día" }
+            },
+            aleman: {
+                syntax: { sentence: "Ich liebe dich", scrambled: ["dich", "Ich", "liebe"] },
+                listening: { text: "Guten Morgen", hint: "Saludo" },
+                intruder: { words: ["Eins", "Zwei", "Auto", "Drei"], answer: "Auto", hint: "No es un número" }
+            },
+            italiano: {
+                syntax: { sentence: "La vita è bella", scrambled: ["bella", "La", "è", "vita"] },
+                listening: { text: "Andiamo a mangiare", hint: "Ir a comer" },
+                intruder: { words: ["Pizza", "Pasta", "Libro", "Lasagna"], answer: "Libro", hint: "No se come" }
+            },
+            portugues: {
+                syntax: { sentence: "Eu gosto de praia", scrambled: ["praia", "de", "Eu", "gosto"] },
+                listening: { text: "Muito obrigado", hint: "Agradecimiento" },
+                intruder: { words: ["Janeiro", "Fevereiro", "Gato", "Março"], answer: "Gato", hint: "No es un mes" }
+            }
+        };
+
+        // Función principal para iniciar juegos
+        window.startGame = async (type) => {
+            const lang = document.getElementById('language-select').value;
+            const data = gamesDB[lang][type] || gamesDB['espanol'][type]; // Fallback
+
+            if (type === 'syntax') {
+                playSyntax(data);
+            } else if (type === 'listening') {
+                playListening(data, lang);
+            } else if (type === 'intruder') {
+                playIntruder(data);
+            }
+        };
+
+        // 1. JUEGO DE SINTAXIS (ORDENAR)
+        async function playSyntax(data) {
+            let userOrder = [];
+            // Mezclar opciones para asegurar desorden
+            let shuffled = [...data.scrambled].sort(() => Math.random() - 0.5);
+            
+            const { value: result } = await Swal.fire({
+                title: 'Ordena la Frase',
+                html: `
+                    <div id="syntax-drop-zone" class="min-h-[50px] border-2 border-dashed border-slate-300 rounded-xl mb-4 p-2 flex flex-wrap gap-2 justify-center bg-slate-50"></div>
+                    <div id="syntax-options" class="flex flex-wrap gap-2 justify-center">
+                        ${shuffled.map(word => `<button class="btn-word bg-white border border-slate-200 px-3 py-1 rounded-lg shadow-sm hover:bg-blue-50 text-slate-700 font-bold" onclick="moveWord(this)">${word}</button>`).join('')}
+                    </div>
+                `,
+                showCancelButton: true,
+                confirmButtonText: 'Comprobar',
+                confirmButtonColor: '#0EA5E9',
+                didOpen: () => {
+                    // Lógica interna del modal para mover palabras
+                    window.moveWord = (btn) => {
+                        const zone = document.getElementById('syntax-drop-zone');
+                        const options = document.getElementById('syntax-options');
+                        if (btn.parentElement === options) {
+                            zone.appendChild(btn);
+                            btn.classList.add('bg-brand', 'text-white');
+                            btn.classList.remove('bg-white', 'text-slate-700');
+                        } else {
+                            options.appendChild(btn);
+                            btn.classList.remove('bg-brand', 'text-white');
+                            btn.classList.add('bg-white', 'text-slate-700');
+                        }
+                    };
+                },
+                preConfirm: () => {
+                    const zone = document.getElementById('syntax-drop-zone');
+                    const words = Array.from(zone.children).map(btn => btn.innerText);
+                    return words.join(' ');
+                }
+            });
+
+            if (result) {
+                if (result === data.sentence) {
+                    window.awardXP(50);
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Incorrecto', text: `La frase correcta era: "${data.sentence}"` });
+                }
+            }
+        }
+
+        // 2. JUEGO DE LISTENING (DICTADO)
+        async function playListening(data, langCode) {
+            // Mapeo de códigos de idioma para SpeechSynthesis
+            const langMap = {
+                espanol: 'es-ES', ingles: 'en-US', frances: 'fr-FR',
+                aleman: 'de-DE', italiano: 'it-IT', portugues: 'pt-BR'
+            };
+
+            const speak = () => {
+                const utterance = new SpeechSynthesisUtterance(data.text);
+                utterance.lang = langMap[langCode] || 'en-US';
+                window.speechSynthesis.speak(utterance);
+            };
+
+            // Reproducir al abrir
+            speak();
+
+            const { value: answer } = await Swal.fire({
+                title: 'Escucha y Escribe',
+                html: `
+                    <button onclick="document.getElementById('replay-btn').click()" class="bg-purple-100 text-purple-600 p-4 rounded-full mb-4 hover:scale-110 transition"><i class="fa-solid fa-volume-high text-2xl"></i></button>
+                    <button id="replay-btn" style="display:none"></button>
+                    <p class="text-sm text-slate-400 mb-2">Pista: ${data.hint}</p>
+                `,
+                input: 'text',
+                inputPlaceholder: 'Escribe lo que escuchas...',
+                didOpen: () => {
+                    document.getElementById('replay-btn').onclick = speak;
+                },
+                showCancelButton: true,
+                confirmButtonColor: '#8B5CF6'
+            });
+
+            if (answer) {
+                if (answer.toLowerCase().trim() === data.text.toLowerCase()) {
+                    window.awardXP(80);
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Casi...', text: `Dijeron: "${data.text}"` });
+                }
+            }
+        }
+
+        // 3. JUEGO DE INTRUSA (LÓGICA)
+        async function playIntruder(data) {
+            // Desordenar opciones
+            const options = [...data.words].sort(() => Math.random() - 0.5);
+
+            const { value: selected } = await Swal.fire({
+                title: 'Encuentra la Intrusa',
+                text: `Pista: ${data.hint}`,
+                input: 'radio',
+                inputOptions: options.reduce((acc, curr) => ({ ...acc, [curr]: curr }), {}),
+                inputValidator: (value) => {
+                    if (!value) return '¡Debes seleccionar una palabra!';
+                },
+                confirmButtonColor: '#F59E0B'
+            });
+
+            if (selected) {
+                if (selected === data.answer) {
+                    window.awardXP(40);
+                } else {
+                    Swal.fire({ icon: 'error', title: 'Ups', text: `La intrusa era: ${data.answer}` });
+                }
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crucigramas - Language Playing</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuente Outfit -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet">
+    
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#E0F2FE',
+                            DEFAULT: '#0EA5E9',
+                            dark: '#0284C7',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        .crossword-grid {
+            display: grid;
+            gap: 1px;
+            background-color: #334155;
+            padding: 2px;
+            border-radius: 8px;
+            margin: 0 auto;
+            width: fit-content;
+        }
+
+        .crossword-cell {
+            background-color: #0f172a;
+            width: 32px;
+            height: 32px;
+            position: relative;
+        }
+
+        @media (min-width: 768px) {
+            .crossword-cell {
+                width: 40px;
+                height: 40px;
+            }
+        }
+
+        .crossword-cell.active {
+            background-color: white;
+        }
+
+        .crossword-cell.selected {
+            background-color: #E0F2FE !important;
+        }
+        
+        .crossword-cell.correct {
+            background-color: #dcfce7 !important;
+        }
+
+        .crossword-input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            text-align: center;
+            font-weight: 800;
+            font-size: 1rem;
+            text-transform: uppercase;
+            background: transparent;
+            color: #0f172a;
+            outline: none;
+            padding: 0;
+            margin: 0;
+            cursor: pointer;
+        }
+
+        @media (min-width: 768px) {
+            .crossword-input { font-size: 1.2rem; }
+        }
+
+        .cell-number {
+            position: absolute;
+            top: 1px;
+            left: 2px;
+            font-size: 0.55rem;
+            color: #64748b;
+            pointer-events: none;
+            line-height: 1;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden selection:bg-brand selection:text-white">
+
+    <!-- BARRA DE NAVEGACIÓN -->
+    <nav class="fixed w-full z-50 top-0 start-0 bg-white/90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between px-6 py-4">
+            <!-- Logo: Sale 2 niveles (../../) -->
+            <a href="../../interfaz/index.html" class="flex items-center space-x-2 group">
+                <div class="bg-brand text-white p-2 rounded-xl group-hover:rotate-12 transition-transform shadow-lg shadow-brand/30">
+                    <i class="fa-solid fa-shapes text-xl"></i>
+                </div>
+                <span class="self-center text-2xl font-extrabold whitespace-nowrap text-slate-800 tracking-tight">
+                    Language<span class="text-brand">Playing</span>
+                </span>
+            </a>
+            
+            <button data-collapse-toggle="navbar-sticky" type="button" class="md:hidden p-2 text-slate-500 rounded-lg hover:bg-slate-100" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            
+            <div class="hidden w-full md:flex md:w-auto md:order-1" id="navbar-sticky">
+                <ul class="flex flex-col p-4 md:p-0 mt-4 font-medium border border-slate-100 rounded-lg bg-slate-50 md:space-x-6 md:flex-row md:mt-0 md:border-0 md:bg-transparent">
+                    <!-- Rutas relativas ../../interfaz -->
+                    <li><a href="../../interfaz/index.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Inicio</a></li>
+                    <li><a href="../../interfaz/quienessomos.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Quiénes somos</a></li>
+                    <li><a href="../../interfaz/historia.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Historia</a></li>
+                    <li><a href="../../interfaz/opiniones.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Opiniones</a></li>
+                    <li><a href="../../interfaz/cursos.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Cursos</a></li>
+                    <!-- Ruta al Hub de Juegos: ../juegos.html -->
+                    <li><a href="../juegos.html" class="block py-2 px-3 text-brand font-bold" aria-current="page">Juegos</a></li>
+                </ul>
+            </div>
+            
+            <div class="hidden md:flex md:order-2 space-x-3">
+                <a href="../../perfil/iniciodeperfil.html" class="text-white bg-slate-900 hover:bg-brand focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-full text-sm px-6 py-2.5 transition transform hover:scale-105 shadow-xl">
+                    Mi Perfil
+                </a>
+            </div>
+        </div>
+        
+        <div class="hidden md:hidden bg-white border-t" id="mobile-menu">
+            <ul class="flex flex-col p-4 font-medium">
+                <li><a href="../../interfaz/index.html" class="block py-2 px-3 text-slate-700">Inicio</a></li>
+                <li><a href="../juegos.html" class="block py-2 px-3 text-brand font-bold">Juegos</a></li>
+                <li><a href="../../perfil/iniciodeperfil.html" class="block py-2 px-3 text-slate-700">Mi Perfil</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="pt-32 pb-12 px-4 max-w-7xl mx-auto min-h-screen flex flex-col items-center">
+        
+        <div class="text-center mb-8 w-full max-w-4xl">
+            <!-- Botón Volver al Hub -->
+            <a href="../juegos.html" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-brand mb-4 transition-colors">
+                <i class="fa-solid fa-arrow-left"></i> Volver al Arcade
+            </a>
+            
+            <h1 class="text-4xl md:text-5xl font-extrabold text-slate-900 mb-2">
+                Crucigrama <span class="text-brand">Infinito</span>
+            </h1>
+            <p class="text-slate-500 text-lg mb-6">Generamos un tablero nuevo cada vez que juegas.</p>
+            
+            <div class="flex flex-col sm:flex-row gap-4 justify-center items-center">
+                <div class="relative w-full max-w-xs">
+                    <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                        <i class="fa-solid fa-earth-americas text-slate-400"></i>
+                    </div>
+                    <select id="language-select" onchange="changeLanguage()" class="block w-full pl-10 pr-4 py-3 text-base text-slate-900 border border-slate-300 rounded-xl bg-white focus:ring-brand focus:border-brand shadow-sm font-bold cursor-pointer transition hover:border-brand">
+                        <option value="espanol">🇪🇸 Español</option>
+                        <option value="ingles">🇬🇧 Inglés</option>
+                        <option value="frances">🇫🇷 Francés</option>
+                        <option value="aleman">🇩🇪 Alemán</option>
+                        <option value="italiano">🇮🇹 Italiano</option>
+                        <option value="portugues">🇧🇷 Portugués</option>
+                        <option value="ruso">🇷🇺 Ruso (Cyrillic)</option>
+                        <option value="japones">🇯🇵 Japonés (Romaji)</option>
+                        <option value="chino">🇨🇳 Chino (Pinyin)</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap justify-center gap-4 mb-8">
+            <button onclick="changeDifficulty('facil')" id="btn-facil" class="px-6 py-2 rounded-full font-bold bg-green-100 text-green-700 hover:bg-green-200 transition border-2 border-transparent focus:border-green-500 ring-4 ring-green-500/20 transform hover:-translate-y-1">
+                🌱 Fácil (8x8)
+            </button>
+            <button onclick="changeDifficulty('medio')" id="btn-medio" class="px-6 py-2 rounded-full font-bold bg-yellow-100 text-yellow-700 hover:bg-yellow-200 transition border-2 border-transparent focus:border-yellow-500 transform hover:-translate-y-1">
+                ⚡ Medio (12x12)
+            </button>
+            <button onclick="changeDifficulty('dificil')" id="btn-dificil" class="px-6 py-2 rounded-full font-bold bg-red-100 text-red-700 hover:bg-red-200 transition border-2 border-transparent focus:border-red-500 transform hover:-translate-y-1">
+                🔥 Difícil (15x15)
+            </button>
+        </div>
+
+        <div class="flex justify-center mb-6">
+             <button onclick="loadGame()" class="text-sm text-slate-500 hover:text-brand underline flex items-center gap-2">
+                <i class="fa-solid fa-arrows-rotate"></i> Generar nuevo tablero
+             </button>
+        </div>
+
+        <div class="w-full grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            
+            <div class="lg:col-span-8 w-full flex flex-col items-center">
+                <div class="bg-white p-4 lg:p-6 rounded-3xl shadow-xl border border-slate-200 w-fit max-w-full transition-all duration-300" id="game-card">
+                    <div class="flex justify-between items-center mb-6 px-2 w-full">
+                        <div class="flex items-center gap-2 text-slate-600 font-mono text-xl bg-slate-100 px-3 py-1 rounded-lg">
+                            <i class="fa-regular fa-clock"></i> <span id="timer">00:00</span>
+                        </div>
+                        <button onclick="checkAnswers()" class="bg-brand text-white px-6 py-2 rounded-xl font-bold hover:bg-brand-dark transition shadow-lg shadow-brand/30 flex items-center gap-2">
+                            <i class="fa-solid fa-check"></i> Verificar
+                        </button>
+                    </div>
+
+                    <div class="overflow-x-auto w-full flex justify-center pb-2">
+                        <div id="crossword-container" class="crossword-grid"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-4 w-full">
+                <div class="bg-white p-6 rounded-3xl shadow-lg border border-slate-100 h-full max-h-[600px] overflow-y-auto">
+                    <h3 class="text-xl font-bold text-slate-800 mb-4 border-b pb-2 flex items-center gap-2 sticky top-0 bg-white z-10">
+                        <i class="fa-regular fa-lightbulb text-yellow-500"></i> Pistas
+                    </h3>
+                    
+                    <div class="grid grid-cols-1 gap-6">
+                        <div>
+                            <h4 class="font-bold text-brand mb-2 flex items-center gap-2 bg-blue-50 p-2 rounded-lg text-sm uppercase tracking-wide">
+                                <i class="fa-solid fa-arrow-right"></i> Horizontales
+                            </h4>
+                            <ul id="clues-across" class="space-y-3 text-sm text-slate-600 pl-2"></ul>
+                        </div>
+                        <div>
+                            <h4 class="font-bold text-brand mb-2 flex items-center gap-2 bg-blue-50 p-2 rounded-lg text-sm uppercase tracking-wide">
+                                <i class="fa-solid fa-arrow-down"></i> Verticales
+                            </h4>
+                            <ul id="clues-down" class="space-y-3 text-sm text-slate-600 pl-2"></ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 py-8 text-center mt-auto">
+        <p class="text-slate-500 font-medium">© 2025 Language Playing — Aprende con diversión</p>
+    </footer>
+
+    <script>
+        const wordBank = {
+            espanol: [
+                {w:"HOLA", c:"Saludo común"}, {w:"ADIOS", c:"Despedida"}, {w:"GATO", c:"Felino doméstico"}, 
+                {w:"PERRO", c:"Mejor amigo del hombre"}, {w:"CASA", c:"Lugar donde vives"}, {w:"SOL", c:"Estrella del día"}, 
+                {w:"LUNA", c:"Satélite nocturno"}, {w:"AGUA", c:"Líquido vital"}, {w:"FUEGO", c:"Elemento caliente"}, 
+                {w:"TIERRA", c:"Planeta o suelo"}, {w:"AIRE", c:"Lo que respiramos"}, {w:"LIBRO", c:"Hojas con historias"},
+                {w:"ESCUELA", c:"Lugar para aprender"}, {w:"MAESTRO", c:"Persona que enseña"}, {w:"AMIGO", c:"Compañero leal"},
+                {w:"FAMILIA", c:"Parientes cercanos"}, {w:"COMIDA", c:"Alimento"}, {w:"CIUDAD", c:"Urbe grande"},
+                {w:"CAMPO", c:"Zona rural"}, {w:"TIEMPO", c:"Reloj o clima"}, {w:"DINERO", c:"Moneda de cambio"},
+                {w:"TRABAJO", c:"Labor remunerada"}, {w:"MUSICA", c:"Arte sonoro"}, {w:"ARTE", c:"Expresión creativa"},
+                {w:"VIAJE", c:"Desplazamiento a otro lugar"}, {w:"PLAYA", c:"Arena y mar"}, {w:"MONTAÑA", c:"Elevación de tierra"},
+                {w:"RIO", c:"Corriente de agua"}, {w:"MAR", c:"Océano"}, {w:"CIELO", c:"Bóveda celeste"},
+                {w:"COMPUTADORA", c:"Máquina electrónica"}, {w:"TELEFONO", c:"Dispositivo para llamar"}, {w:"INTERNET", c:"Red mundial"},
+                {w:"JUEGO", c:"Actividad lúdica"}, {w:"DEPORTE", c:"Ejercicio físico"}, {w:"FUTBOL", c:"Deporte rey"},
+                {w:"PELICULA", c:"Cine"}, {w:"TEATRO", c:"Actuación en vivo"}, {w:"MUSEO", c:"Exposición de arte"}
+            ],
+            ingles: [
+                {w:"HELLO", c:"Greeting"}, {w:"GOODBYE", c:"Farewell"}, {w:"CAT", c:"Pet that meows"},
+                {w:"DOG", c:"Pet that barks"}, {w:"HOUSE", c:"Home"}, {w:"SUN", c:"Day star"},
+                {w:"MOON", c:"Night satellite"}, {w:"WATER", c:"Vital liquid"}, {w:"FIRE", c:"Hot element"},
+                {w:"EARTH", c:"Our planet"}, {w:"AIR", c:"What we breathe"}, {w:"BOOK", c:"Read for fun"},
+                {w:"SCHOOL", c:"Place to learn"}, {w:"TEACHER", c:"Instructor"}, {w:"FRIEND", c:"Buddy"},
+                {w:"FAMILY", c:"Relatives"}, {w:"FOOD", c:"Something to eat"}, {w:"CITY", c:"Large town"},
+                {w:"COUNTRY", c:"Nation or rural area"}, {w:"TIME", c:"Clock or duration"}, {w:"MONEY", c:"Currency"},
+                {w:"WORK", c:"Job"}, {w:"MUSIC", c:"Songs and melody"}, {w:"ART", c:"Creative work"},
+                {w:"TRAVEL", c:"Journey"}, {w:"BEACH", c:"Sand and sea"}, {w:"MOUNTAIN", c:"High peak"},
+                {w:"RIVER", c:"Flowing water"}, {w:"SEA", c:"Ocean"}, {w:"SKY", c:"Above us"},
+                {w:"COMPUTER", c:"PC"}, {w:"PHONE", c:"Mobile device"}, {w:"GAME", c:"Play"},
+                {w:"SPORT", c:"Athletic activity"}, {w:"SOCCER", c:"Football"}, {w:"MOVIE", c:"Film"},
+                {w:"LOVE", c:"Deep affection"}, {w:"HAPPY", c:"Joyful"}, {w:"SAD", c:"Unhappy"}
+            ],
+            frances: [
+                {w:"BONJOUR", c:"Hola/Buenos días"}, {w:"MERCI", c:"Gracias"}, {w:"CHAT", c:"Gato"},
+                {w:"CHIEN", c:"Perro"}, {w:"MAISON", c:"Casa"}, {w:"SOLEIL", c:"Sol"},
+                {w:"LUNE", c:"Luna"}, {w:"EAU", c:"Agua"}, {w:"FEU", c:"Fuego"},
+                {w:"TERRE", c:"Tierra"}, {w:"AIR", c:"Aire"}, {w:"LIVRE", c:"Libro"},
+                {w:"ECOLE", c:"Escuela"}, {w:"AMI", c:"Amigo"}, {w:"FAMILLE", c:"Familia"},
+                {w:"VILLE", c:"Ciudad"}, {w:"TEMPS", c:"Tiempo"}, {w:"ARGENT", c:"Dinero"},
+                {w:"TRAVAIL", c:"Trabajo"}, {w:"MUSIQUE", c:"Música"}, {w:"VOYAGE", c:"Viaje"},
+                {w:"PLAGE", c:"Playa"}, {w:"MONTAGNE", c:"Montaña"}, {w:"RIVIERE", c:"Río"},
+                {w:"MER", c:"Mar"}, {w:"CIEL", c:"Cielo"}, {w:"VOITURE", c:"Coche"},
+                {w:"FROMAGE", c:"Queso"}, {w:"VIN", c:"Vino"}, {w:"AMOUR", c:"Amor"},
+                {w:"ROUGE", c:"Rojo"}, {w:"BLEU", c:"Azul"}, {w:"VERT", c:"Verde"},
+                {w:"POMME", c:"Manzana"}, {w:"PAIN", c:"Pan"}
+            ],
+            aleman: [
+                {w:"HALLO", c:"Hola"}, {w:"DANKE", c:"Gracias"}, {w:"KATZE", c:"Gato"},
+                {w:"HUND", c:"Perro"}, {w:"HAUS", c:"Casa"}, {w:"SONNE", c:"Sol"},
+                {w:"MOND", c:"Luna"}, {w:"WASSER", c:"Agua"}, {w:"FEUER", c:"Fuego"},
+                {w:"ERDE", c:"Tierra"}, {w:"LUFT", c:"Aire"}, {w:"BUCH", c:"Libro"},
+                {w:"SCHULE", c:"Escuela"}, {w:"FREUND", c:"Amigo"}, {w:"FAMILIE", c:"Familia"},
+                {w:"STADT", c:"Ciudad"}, {w:"ZEIT", c:"Tiempo"}, {w:"GELD", c:"Dinero"},
+                {w:"ARBEIT", c:"Trabajo"}, {w:"MUSIK", c:"Música"}, {w:"REISE", c:"Viaje"},
+                {w:"STRAND", c:"Playa"}, {w:"BERG", c:"Montaña"}, {w:"FLUSS", c:"Río"},
+                {w:"MEER", c:"Mar"}, {w:"HIMMEL", c:"Cielo"}, {w:"AUTO", c:"Coche"},
+                {w:"BIER", c:"Cerveza"}, {w:"BROT", c:"Pan"}, {w:"LIEBE", c:"Amor"},
+                {w:"ROT", c:"Rojo"}, {w:"BLAU", c:"Azul"}, {w:"GRUEN", c:"Verde"},
+                {w:"APFEL", c:"Manzana"}, {w:"NACHT", c:"Noche"}
+            ],
+            italiano: [
+                {w:"CIAO", c:"Hola/Adiós"}, {w:"GRAZIE", c:"Gracias"}, {w:"GATTO", c:"Gato"},
+                {w:"CANE", c:"Perro"}, {w:"CASA", c:"Casa"}, {w:"SOLE", c:"Sol"},
+                {w:"LUNA", c:"Luna"}, {w:"ACQUA", c:"Agua"}, {w:"FUOCO", c:"Fuego"},
+                {w:"TERRA", c:"Tierra"}, {w:"ARIA", c:"Aire"}, {w:"LIBRO", c:"Libro"},
+                {w:"SCUOLA", c:"Escuela"}, {w:"AMICO", c:"Amigo"}, {w:"FAMIGLIA", c:"Familia"},
+                {w:"CITTA", c:"Ciudad"}, {w:"TEMPO", c:"Tiempo"}, {w:"SOLDI", c:"Dinero"},
+                {w:"LAVORO", c:"Trabajo"}, {w:"MUSICA", c:"Música"}, {w:"VIAGGIO", c:"Viaje"},
+                {w:"SPIAGGIA", c:"Playa"}, {w:"MONTAGNA", c:"Montaña"}, {w:"FIUME", c:"Río"},
+                {w:"MARE", c:"Mar"}, {w:"CIELO", c:"Cielo"}, {w:"MACCHINA", c:"Coche"},
+                {w:"PIZZA", c:"Comida redonda"}, {w:"VINO", c:"Vino"}, {w:"AMORE", c:"Amor"},
+                {w:"ROSSO", c:"Rojo"}, {w:"BLU", c:"Azul"}, {w:"VERDE", c:"Verde"},
+                {w:"MELA", c:"Manzana"}, {w:"PANE", c:"Pan"}
+            ],
+            portugues: [
+                {w:"OLA", c:"Hola"}, {w:"OBRIGADO", c:"Gracias"}, {w:"GATO", c:"Gato"},
+                {w:"CACHORRO", c:"Perro"}, {w:"CASA", c:"Casa"}, {w:"SOL", c:"Sol"},
+                {w:"LUA", c:"Luna"}, {w:"AGUA", c:"Agua"}, {w:"FOGO", c:"Fuego"},
+                {w:"TERRA", c:"Tierra"}, {w:"AR", c:"Aire"}, {w:"LIVRO", c:"Libro"},
+                {w:"ESCOLA", c:"Escuela"}, {w:"AMIGO", c:"Amigo"}, {w:"FAMILIA", c:"Familia"},
+                {w:"CIDADE", c:"Ciudad"}, {w:"TEMPO", c:"Tiempo"}, {w:"DINHEIRO", c:"Dinero"},
+                {w:"TRABALHO", c:"Trabajo"}, {w:"MUSICA", c:"Música"}, {w:"VIAGEM", c:"Viaje"},
+                {w:"PRAIA", c:"Playa"}, {w:"MONTANHA", c:"Montaña"}, {w:"RIO", c:"Río"},
+                {w:"MAR", c:"Mar"}, {w:"CEU", c:"Cielo"}, {w:"CARRO", c:"Coche"},
+                {w:"QUEIJO", c:"Queso"}, {w:"VINHO", c:"Vino"}, {w:"AMOR", c:"Amor"},
+                {w:"VERMELHO", c:"Rojo"}, {w:"AZUL", c:"Azul"}, {w:"VERDE", c:"Verde"},
+                {w:"MACA", c:"Manzana"}, {w:"PAO", c:"Pan"}
+            ],
+            ruso: [
+                {w:"PRIVET", c:"Hola (Romaji)"}, {w:"SPASIBO", c:"Gracias"}, {w:"KOT", c:"Gato"},
+                {w:"SOBAKA", c:"Perro"}, {w:"DOM", c:"Casa"}, {w:"SOLNTSE", c:"Sol"},
+                {w:"LUNA", c:"Luna"}, {w:"VODA", c:"Agua"}, {w:"OGON", c:"Fuego"},
+                {w:"ZEMLYA", c:"Tierra"}, {w:"VOZDUKH", c:"Aire"}, {w:"KNIGA", c:"Libro"},
+                {w:"SHKOLA", c:"Escuela"}, {w:"DRUG", c:"Amigo"}, {w:"SEMIA", c:"Familia"},
+                {w:"GOROD", c:"Ciudad"}, {w:"VREMYA", c:"Tiempo"}, {w:"DENGI", c:"Dinero"},
+                {w:"RABOTA", c:"Trabajo"}, {w:"MUZYKA", c:"Música"}, {w:"MORE", c:"Mar"},
+                {w:"NEBO", c:"Cielo"}, {w:"MASHINA", c:"Coche"}, {w:"KHLEB", c:"Pan"},
+                {w:"LYUBOV", c:"Amor"}, {w:"KRASNYY", c:"Rojo"}, {w:"SINII", c:"Azul"},
+                {w:"ZELENYY", c:"Verde"}, {w:"YABLOKO", c:"Manzana"}, {w:"NOCH", c:"Noche"}
+            ],
+            japones: [
+                {w:"KONNICHIWA", c:"Hola"}, {w:"ARIGATO", c:"Gracias"}, {w:"NEKO", c:"Gato"},
+                {w:"INU", c:"Perro"}, {w:"IE", c:"Casa"}, {w:"TAIYO", c:"Sol"},
+                {w:"TSUKI", c:"Luna"}, {w:"MIZU", c:"Agua"}, {w:"HI", c:"Fuego"},
+                {w:"TSUCHI", c:"Tierra"}, {w:"KAZE", c:"Viento"}, {w:"HON", c:"Libro"},
+                {w:"GAKKO", c:"Escuela"}, {w:"TOMODACHI", c:"Amigo"}, {w:"KAZOKU", c:"Familia"},
+                {w:"MACHI", c:"Ciudad"}, {w:"JIKAN", c:"Tiempo"}, {w:"OKANE", c:"Dinero"},
+                {w:"SHIGOTO", c:"Trabajo"}, {w:"ONGAKU", c:"Música"}, {w:"RYOKO", c:"Viaje"},
+                {w:"UMI", c:"Mar"}, {w:"SORA", c:"Cielo"}, {w:"KURUMA", c:"Coche"},
+                {w:"PAN", c:"Pan"}, {w:"AI", c:"Amor"}, {w:"AKA", c:"Rojo"},
+                {w:"AO", c:"Azul"}, {w:"MIDORI", c:"Verde"}, {w:"RINGO", c:"Manzana"}
+            ],
+            chino: [
+                {w:"NIHAO", c:"Hola"}, {w:"XIERXIE", c:"Gracias"}, {w:"MAO", c:"Gato"},
+                {w:"GOU", c:"Perro"}, {w:"JIA", c:"Casa/Familia"}, {w:"TAIYANG", c:"Sol"},
+                {w:"YUELIANG", c:"Luna"}, {w:"SHUI", c:"Agua"}, {w:"HUO", c:"Fuego"},
+                {w:"TU", c:"Tierra"}, {w:"FENG", c:"Viento"}, {w:"SHU", c:"Libro"},
+                {w:"XUEXIAO", c:"Escuela"}, {w:"PENGYOU", c:"Amigo"}, {w:"CHENGSHI", c:"Ciudad"},
+                {w:"SHIJIAN", c:"Tiempo"}, {w:"QIAN", c:"Dinero"}, {w:"GONGZUO", c:"Trabajo"},
+                {w:"YIN YUE", c:"Música"}, {w:"HAI", c:"Mar"}, {w:"TIAN", c:"Cielo"},
+                {w:"CHE", c:"Coche"}, {w:"MIANBAO", c:"Pan"}, {w:"AI", c:"Amor"},
+                {w:"HONG", c:"Rojo"}, {w:"LAN", c:"Azul"}, {w:"LU", c:"Verde"},
+                {w:"PINGGUO", c:"Manzana"}, {w:"WANSHANG", c:"Noche"}
+            ]
+        };
+
+        // Estado
+        let currentLang = 'espanol';
+        let gridSize = 8;
+        let wordCount = 5;
+        let timerInterval;
+        let seconds = 0;
+        let grid = [];
+        let placedWords = [];
+
+        function changeLanguage() {
+            const select = document.getElementById('language-select');
+            currentLang = select.value;
+            loadGame();
+        }
+
+        function changeDifficulty(diff) {
+            // UI
+            document.querySelectorAll('button[id^="btn-"]').forEach(btn => {
+                btn.classList.remove('ring-4', 'ring-green-500/20', 'ring-yellow-500/20', 'ring-red-500/20');
+            });
+
+            if (diff === 'facil') {
+                gridSize = 8; wordCount = 5;
+                document.getElementById('btn-facil').classList.add('ring-4', 'ring-green-500/20');
+            } else if (diff === 'medio') {
+                gridSize = 12; wordCount = 8;
+                document.getElementById('btn-medio').classList.add('ring-4', 'ring-yellow-500/20');
+            } else {
+                gridSize = 15; wordCount = 12;
+                document.getElementById('btn-dificil').classList.add('ring-4', 'ring-red-500/20');
+            }
+            loadGame();
+        }
+
+        function loadGame() {
+            document.getElementById('crossword-container').innerHTML = '';
+            document.getElementById('clues-across').innerHTML = '';
+            document.getElementById('clues-down').innerHTML = '';
+            placedWords = [];
+            
+            generateCrossword();
+            renderGrid();
+            renderClues();
+            resetTimer();
+        }
+
+        function generateCrossword() {
+            grid = Array(gridSize).fill().map(() => Array(gridSize).fill(null));
+            let words = [...wordBank[currentLang]].sort(() => 0.5 - Math.random());
+            
+            let count = 0;
+            for (let item of words) {
+                if (count >= wordCount) break;
+                if (placeWord(item.w, item.c)) {
+                    count++;
+                }
+            }
+        }
+
+        function placeWord(word, clue) {
+            if (placedWords.length === 0) {
+                const row = Math.floor(gridSize / 2);
+                const col = Math.floor((gridSize - word.length) / 2);
+                if (col < 0) return false;
+                
+                for (let i = 0; i < word.length; i++) grid[row][col + i] = word[i];
+                placedWords.push({ word, clue, row, col, dir: 'H', num: 1 });
+                return true;
+            }
+
+            const directions = ['H', 'V'].sort(() => 0.5 - Math.random());
+
+            for (let dir of directions) {
+                for (let r = 0; r < gridSize; r++) {
+                    for (let c = 0; c < gridSize; c++) {
+                        if (grid[r][c]) {
+                            const letterOnBoard = grid[r][c];
+                            for (let i = 0; i < word.length; i++) {
+                                if (word[i] === letterOnBoard) {
+                                    if (canPlace(word, r, c, i, dir)) {
+                                        const startR = dir === 'H' ? r : r - i;
+                                        const startC = dir === 'H' ? c - i : c;
+                                        
+                                        for (let k = 0; k < word.length; k++) {
+                                            if (dir === 'H') grid[startR][startC + k] = word[k];
+                                            else grid[startR + k][startC] = word[k];
+                                        }
+                                        placedWords.push({ word, clue, row: startR, col: startC, dir, num: placedWords.length + 1 });
+                                        return true;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return false;
+        }
+
+        function canPlace(word, intersectR, intersectC, charIndex, dir) {
+            const startR = dir === 'H' ? intersectR : intersectR - charIndex;
+            const startC = dir === 'H' ? intersectC - charIndex : intersectC;
+
+            if (startR < 0 || startR + (dir === 'V' ? word.length : 1) > gridSize) return false;
+            if (startC < 0 || startC + (dir === 'H' ? word.length : 1) > gridSize) return false;
+
+            for (let i = 0; i < word.length; i++) {
+                const r = dir === 'H' ? startR : startR + i;
+                const c = dir === 'H' ? startC + i : startC;
+                const cell = grid[r][c];
+
+                if (cell && cell !== word[i]) return false;
+
+                if (!cell) {
+                    if (dir === 'H') {
+                        if ((grid[r-1] && grid[r-1][c]) || (grid[r+1] && grid[r+1][c])) return false;
+                    } else {
+                        if ((grid[r][c-1]) || (grid[r][c+1])) return false;
+                    }
+                }
+            }
+            
+            const beforeR = dir === 'H' ? startR : startR - 1;
+            const beforeC = dir === 'H' ? startC - 1 : startC;
+            if (beforeR >= 0 && beforeC >= 0 && grid[beforeR] && grid[beforeR][beforeC]) return false;
+
+            const afterR = dir === 'H' ? startR : startR + word.length;
+            const afterC = dir === 'H' ? startC + word.length : startC;
+            if (afterR < gridSize && afterC < gridSize && grid[afterR] && grid[afterR][afterC]) return false;
+
+            return true;
+        }
+
+        function renderGrid() {
+            const container = document.getElementById('crossword-container');
+            container.style.gridTemplateColumns = `repeat(${gridSize}, 1fr)`;
+
+            const cellMap = Array(gridSize).fill().map(() => Array(gridSize).fill(null));
+            placedWords.forEach(w => {
+                for(let i=0; i<w.word.length; i++) {
+                    let r = w.dir === 'H' ? w.row : w.row + i;
+                    let c = w.dir === 'H' ? w.col + i : w.col;
+                    if(!cellMap[r][c]) cellMap[r][c] = { letter: w.word[i], num: null };
+                    if(i===0) cellMap[r][c].num = w.num;
+                }
+            });
+
+            for (let r = 0; r < gridSize; r++) {
+                for (let c = 0; c < gridSize; c++) {
+                    const cellData = cellMap[r][c];
+                    const div = document.createElement('div');
+                    
+                    if (cellData) {
+                        div.className = 'crossword-cell active';
+                        
+                        if (cellData.num) {
+                            const span = document.createElement('span');
+                            span.className = 'cell-number';
+                            span.innerText = cellData.num;
+                            div.appendChild(span);
+                        }
+
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.maxLength = 1;
+                        input.className = 'crossword-input';
+                        input.dataset.letter = cellData.letter;
+                        input.dataset.row = r;
+                        input.dataset.col = c;
+
+                        input.addEventListener('focus', () => div.classList.add('selected'));
+                        input.addEventListener('blur', () => div.classList.remove('selected'));
+                        input.addEventListener('keyup', (e) => handleInput(e, r, c));
+                        input.addEventListener('click', () => input.select());
+
+                        div.appendChild(input);
+                    } else {
+                        div.className = 'crossword-cell';
+                    }
+                    container.appendChild(div);
+                }
+            }
+        }
+
+        function renderClues() {
+            const hList = document.getElementById('clues-across');
+            const vList = document.getElementById('clues-down');
+            
+            placedWords.sort((a, b) => a.num - b.num);
+
+            placedWords.forEach(w => {
+                const li = document.createElement('li');
+                li.innerHTML = `<span class="font-bold text-brand bg-white px-2 py-0.5 rounded shadow-sm border border-slate-200 text-xs mr-2">${w.num}</span> ${w.clue}`;
+                li.className = "flex items-start";
+                if (w.dir === 'H') hList.appendChild(li);
+                else vList.appendChild(li);
+            });
+        }
+
+        function handleInput(e, r, c) {
+            const input = e.target;
+            input.value = input.value.toUpperCase();
+
+            if (e.key.length === 1 && e.key.match(/[a-z0-9]/i)) {
+                moveFocus(r, c+1) || moveFocus(r+1, c);
+            }
+            if (e.key === "ArrowRight") moveFocus(r, c + 1);
+            if (e.key === "ArrowLeft") moveFocus(r, c - 1);
+            if (e.key === "ArrowDown") moveFocus(r + 1, c);
+            if (e.key === "ArrowUp") moveFocus(r - 1, c);
+            if (e.key === "Backspace") moveFocus(r, c - 1);
+        }
+
+        function moveFocus(r, c) {
+            const target = document.querySelector(`input[data-row="${r}"][data-col="${c}"]`);
+            if (target) {
+                target.focus();
+                return true;
+            }
+            return false;
+        }
+
+        function checkAnswers() {
+            const inputs = document.querySelectorAll('.crossword-input');
+            let correct = 0;
+            let total = inputs.length;
+            let allCorrect = true;
+
+            inputs.forEach(inp => {
+                if (inp.value.toUpperCase() === inp.dataset.letter) {
+                    inp.parentElement.classList.add('correct');
+                    inp.parentElement.style.backgroundColor = "";
+                    correct++;
+                } else {
+                    allCorrect = false;
+                    inp.parentElement.classList.remove('correct');
+                    if(inp.value) inp.parentElement.style.backgroundColor = "#fee2e2";
+                }
+            });
+
+            if (allCorrect) {
+                clearInterval(timerInterval);
+                Swal.fire({
+                    title: '¡Felicidades!',
+                    text: `Completaste el crucigrama en ${formatTime(seconds)}.`,
+                    icon: 'success',
+                    confirmButtonColor: '#0EA5E9'
+                });
+            }
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            seconds = 0;
+            document.getElementById('timer').innerText = "00:00";
+            timerInterval = setInterval(() => {
+                seconds++;
+                document.getElementById('timer').innerText = formatTime(seconds);
+            }, 1000);
+        }
+
+        function formatTime(s) {
+            const m = Math.floor(s/60).toString().padStart(2,'0');
+            const sec = (s%60).toString().padStart(2,'0');
+            return `${m}:${sec}`;
+        }
+
+        window.onload = () => {
+            changeDifficulty('facil');
+        };
+
+    </script>
+</body>
+</html>

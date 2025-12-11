@@ -1,0 +1,455 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Listening Lab - Language Playing</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Fuente Outfit & Press Start 2P -->
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <!-- Iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Confetti JS -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Outfit', 'sans-serif'],
+                        arcade: ['"Press Start 2P"', 'cursive'],
+                    },
+                    colors: {
+                        brand: {
+                            light: '#E0F2FE',
+                            DEFAULT: '#0EA5E9',
+                            dark: '#0284C7',
+                        },
+                        neon: {
+                            green: '#39FF14',
+                            pink: '#FF00FF',
+                            blue: '#00FFFF'
+                        }
+                    },
+                    animation: {
+                        'wave': 'wave 1.5s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        wave: {
+                            '0%, 100%': { height: '10%' },
+                            '50%': { height: '100%' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Visualizador de Audio */
+        .audio-bar {
+            width: 8px;
+            background: #0EA5E9;
+            border-radius: 4px;
+            animation: none;
+            height: 10px;
+            transition: all 0.2s;
+        }
+        .playing .audio-bar {
+            animation: wave 1s ease-in-out infinite;
+        }
+        /* Retrasos para efecto de onda */
+        .playing .audio-bar:nth-child(1) { animation-delay: 0.1s; }
+        .playing .audio-bar:nth-child(2) { animation-delay: 0.2s; }
+        .playing .audio-bar:nth-child(3) { animation-delay: 0.3s; }
+        .playing .audio-bar:nth-child(4) { animation-delay: 0.4s; }
+        .playing .audio-bar:nth-child(5) { animation-delay: 0.5s; }
+        .playing .audio-bar:nth-child(6) { animation-delay: 0.4s; }
+        .playing .audio-bar:nth-child(7) { animation-delay: 0.3s; }
+        .playing .audio-bar:nth-child(8) { animation-delay: 0.2s; }
+        .playing .audio-bar:nth-child(9) { animation-delay: 0.1s; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased overflow-x-hidden selection:bg-brand selection:text-white">
+
+    <!-- BARRA DE NAVEGACIÓN -->
+    <nav class="fixed w-full z-50 top-0 start-0 bg-white/90 backdrop-blur-md border-b border-gray-200">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between px-6 py-4">
+            <a href="../../interfaz/index.html" class="flex items-center space-x-2 group">
+                <div class="bg-brand text-white p-2 rounded-xl group-hover:rotate-12 transition-transform shadow-lg shadow-brand/30">
+                    <i class="fa-solid fa-shapes text-xl"></i>
+                </div>
+                <span class="self-center text-2xl font-extrabold whitespace-nowrap text-slate-800 tracking-tight">
+                    Language<span class="text-brand">Playing</span>
+                </span>
+            </a>
+            
+            <button data-collapse-toggle="navbar-sticky" type="button" class="md:hidden p-2 text-slate-500 rounded-lg hover:bg-slate-100" onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                <i class="fa-solid fa-bars text-xl"></i>
+            </button>
+            
+            <div class="hidden w-full md:flex md:w-auto md:order-1" id="navbar-sticky">
+                <ul class="flex flex-col p-4 md:p-0 mt-4 font-medium border border-slate-100 rounded-lg bg-slate-50 md:space-x-6 md:flex-row md:mt-0 md:border-0 md:bg-transparent">
+                    <li><a href="../../interfaz/index.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Inicio</a></li>
+                    <li><a href="../../interfaz/quienessomos.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Quiénes somos</a></li>
+                    <li><a href="../../interfaz/historia.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Historia</a></li>
+                    <li><a href="../../interfaz/opiniones.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Opiniones</a></li>
+                    <li><a href="../../interfaz/cursos.html" class="block py-2 px-3 text-slate-600 hover:text-brand transition">Cursos</a></li>
+                    <li><a href="../juegos.html" class="block py-2 px-3 text-brand font-bold" aria-current="page">Arcade</a></li>
+                </ul>
+            </div>
+            
+            <div class="hidden md:flex md:order-2 space-x-3 items-center">
+                 <!-- Stats Widget -->
+                 <div class="flex items-center gap-2 bg-slate-100 px-3 py-1 rounded-full border border-slate-200 mr-2">
+                    <i class="fa-solid fa-bolt text-brand"></i>
+                    <span class="font-bold text-slate-700" id="user-xp-display">0 XP</span>
+                </div>
+                <a href="../../perfil/iniciodeperfil.html" class="text-white bg-slate-900 hover:bg-brand focus:ring-4 focus:outline-none focus:ring-blue-300 font-medium rounded-full text-sm px-6 py-2.5 transition transform hover:scale-105 shadow-xl">
+                    Mi Perfil
+                </a>
+            </div>
+        </div>
+        
+        <div class="hidden md:hidden bg-white border-t" id="mobile-menu">
+            <ul class="flex flex-col p-4 font-medium">
+                <li><a href="../../interfaz/index.html" class="block py-2 px-3">Inicio</a></li>
+                <li><a href="../juegos2/listening.html" class="block py-2 px-3 text-brand font-bold">Arcade</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <div class="pt-32 pb-12 px-4 max-w-7xl mx-auto min-h-screen flex flex-col items-center">
+        
+        <!-- Encabezado -->
+        <div class="text-center mb-10 w-full max-w-4xl">
+            <a href="../juegos2/listening.html" class="inline-flex items-center gap-2 text-sm font-bold text-slate-500 hover:text-brand mb-4 transition-colors">
+                <i class="fa-solid fa-arrow-left"></i> Volver al Arcade
+            </a>
+            <h1 class="text-4xl md:text-6xl font-extrabold text-slate-900 mb-2">
+                Listening <span class="text-green-500">Lab</span>
+            </h1>
+            <p class="text-slate-500 text-lg mb-6">Afina tu oído. Entrena con audios nativos y supera los retos.</p>
+
+            <!-- Selector de Idioma -->
+            <div class="inline-block relative">
+                <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                    <i class="fa-solid fa-language text-slate-400"></i>
+                </div>
+                <select id="language-select" class="pl-10 pr-8 py-2 rounded-full border-2 border-slate-200 font-bold text-slate-700 focus:border-green-500 outline-none cursor-pointer hover:bg-slate-50 transition appearance-none w-48 text-center" onchange="resetGame()">
+                    <option value="espanol">🇪🇸 Español</option>
+                    <option value="ingles">🇬🇧 Inglés</option>
+                    <option value="frances">🇫🇷 Francés</option>
+                    <option value="aleman">🇩🇪 Alemán</option>
+                    <option value="italiano">🇮🇹 Italiano</option>
+                    <option value="portugues">🇧🇷 Portugués</option>
+                    <option value="ruso">🇷🇺 Ruso</option>
+                    <option value="japones">🇯🇵 Japonés</option>
+                    <option value="chino">🇨🇳 Chino</option>
+                </select>
+                <div class="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                    <i class="fa-solid fa-chevron-down text-slate-400 text-xs"></i>
+                </div>
+            </div>
+        </div>
+
+        <!-- MESA DE JUEGO (GAMEPLAY) -->
+        <div class="w-full max-w-2xl bg-white rounded-[2.5rem] shadow-2xl border border-slate-100 overflow-hidden relative">
+            <!-- Barra superior -->
+            <div class="bg-slate-50 px-8 py-4 border-b border-slate-100 flex justify-between items-center">
+                <div class="font-arcade text-xs text-slate-400 uppercase tracking-widest">Training Mode</div>
+                <div class="flex gap-2">
+                    <span class="w-3 h-3 rounded-full bg-red-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-yellow-400"></span>
+                    <span class="w-3 h-3 rounded-full bg-green-400"></span>
+                </div>
+            </div>
+
+            <div class="p-8 md:p-12 flex flex-col items-center text-center">
+                
+                <!-- Visualizador de Audio -->
+                <div id="visualizer" class="h-16 flex items-center justify-center gap-1 mb-8 w-full max-w-xs">
+                    <div class="audio-bar"></div><div class="audio-bar"></div><div class="audio-bar"></div>
+                    <div class="audio-bar"></div><div class="audio-bar"></div><div class="audio-bar"></div>
+                    <div class="audio-bar"></div><div class="audio-bar"></div><div class="audio-bar"></div>
+                </div>
+
+                <!-- Botón de Reproducción Principal -->
+                <button onclick="playAudio()" id="play-btn" class="w-24 h-24 bg-green-500 rounded-full flex items-center justify-center text-white text-4xl shadow-lg shadow-green-500/40 hover:scale-110 hover:bg-green-400 transition-all duration-300 mb-8 group">
+                    <i class="fa-solid fa-play ml-2 group-hover:animate-pulse"></i>
+                </button>
+                <p class="text-sm text-slate-400 mb-8 font-medium">Haz clic para escuchar</p>
+
+                <!-- ÁREA DE JUEGO DINÁMICA -->
+                <div id="game-area" class="w-full">
+                    <!-- Aquí se inyectan los inputs o botones según el modo -->
+                    <div class="p-6 bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+                        <p class="text-slate-500">Selecciona un modo abajo para empezar.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Selector de Modos (Footer del Card) -->
+            <div class="bg-slate-900 p-4 grid grid-cols-3 gap-2">
+                <button onclick="setMode('dictation')" class="mode-btn py-3 rounded-xl font-bold text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition flex flex-col items-center gap-1">
+                    <i class="fa-solid fa-pen-nib"></i> Dictado
+                </button>
+                <button onclick="setMode('choice')" class="mode-btn py-3 rounded-xl font-bold text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition flex flex-col items-center gap-1">
+                    <i class="fa-solid fa-list-check"></i> ¿Qué dijo?
+                </button>
+                <button onclick="setMode('gap')" class="mode-btn py-3 rounded-xl font-bold text-sm text-slate-400 hover:text-white hover:bg-slate-800 transition flex flex-col items-center gap-1">
+                    <i class="fa-solid fa-ghost"></i> Fantasma
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="bg-white border-t border-slate-100 py-8 text-center mt-auto">
+        <p class="text-slate-500 font-medium">© 2025 Language Playing — Aprende con diversión</p>
+    </footer>
+
+    <!-- LÓGICA DE FIREBASE Y JUEGO -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, getDoc, setDoc, updateDoc, onSnapshot, increment } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Configuración Firebase
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+        let currentUser = null;
+
+        // Auth
+        const initAuth = async () => {
+            if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                await signInWithCustomToken(auth, __initial_auth_token);
+            } else {
+                await signInAnonymously(auth);
+            }
+        };
+
+        onAuthStateChanged(auth, (user) => {
+            currentUser = user;
+            if(user) {
+                const userRef = doc(db, 'artifacts', appId, 'users', user.uid, 'gameStats', 'main');
+                onSnapshot(userRef, (docSnap) => {
+                    if(docSnap.exists()) {
+                        document.getElementById('user-xp-display').innerText = `${docSnap.data().xp} XP`;
+                    }
+                });
+            }
+        });
+
+        window.awardXP = async (amount) => {
+            if (!currentUser) return;
+            const userRef = doc(db, 'artifacts', appId, 'users', currentUser.uid, 'gameStats', 'main');
+            
+            confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+            
+            await updateDoc(userRef, { xp: increment(amount) });
+            
+            const Toast = Swal.mixin({ toast: true, position: 'top-end', showConfirmButton: false, timer: 2000 });
+            Toast.fire({ icon: 'success', title: `+${amount} XP` });
+        };
+
+        initAuth();
+    </script>
+
+    <!-- LÓGICA DEL LISTENING -->
+    <script>
+        // Datos de Audio y Ejercicios
+        const audioDB = {
+            espanol: {
+                dictation: { text: "El gato duerme en el sofá", hint: "Animal doméstico descansando" },
+                choice: { text: "Me gustaría una taza de café", options: ["I want a coffee", "I like tea", "Where is the cafe?"], correct: 0 },
+                gap: { full: "Hoy hace mucho calor", missing: "calor", parts: ["Hoy hace mucho", ""], hint: "Temperatura alta" }
+            },
+            ingles: {
+                dictation: { text: "The sun is shining today", hint: "Weather description" },
+                choice: { text: "Where is the nearest station?", options: ["¿Dónde está la estación?", "¿Qué hora es?", "¿Te gusta el tren?"], correct: 0 },
+                gap: { full: "I love listening to music", missing: "music", parts: ["I love listening to", ""], hint: "Songs, melody" }
+            },
+            frances: {
+                dictation: { text: "Je voudrais un croissant", hint: "Panadería francesa" },
+                choice: { text: "Quelle heure est-il?", options: ["¿Qué hora es?", "¿Cómo te llamas?", "¿Dónde vives?"], correct: 0 },
+                gap: { full: "La tour Eiffel est grande", missing: "grande", parts: ["La tour Eiffel est", ""], hint: "Alto/Grande" }
+            },
+            aleman: {
+                dictation: { text: "Das Auto ist rot", hint: "Vehículo de color" },
+                choice: { text: "Wie geht es dir?", options: ["¿Cómo estás?", "¿Quién eres?", "Adiós"], correct: 0 },
+                gap: { full: "Ich trinke Wasser", missing: "Wasser", parts: ["Ich trinke", ""], hint: "Líquido vital" }
+            },
+            italiano: {
+                dictation: { text: "La pizza è molto buona", hint: "Comida deliciosa" },
+                choice: { text: "Buona notte a tutti", options: ["Buenas noches a todos", "Buenos días", "Hasta luego"], correct: 0 },
+                gap: { full: "Amo la musica italiana", missing: "musica", parts: ["Amo la", "italiana"], hint: "Arte sonoro" }
+            },
+            portugues: {
+                dictation: { text: "Eu gosto de praia", hint: "Lugar con mar y arena" },
+                choice: { text: "Tudo bem com você?", options: ["¿Todo bien contigo?", "¿Cómo te llamas?", "¿Dónde vas?"], correct: 0 },
+                gap: { full: "O café é forte", missing: "forte", parts: ["O café é", ""], hint: "Intenso" }
+            },
+            ruso: { dictation: { text: "Menya zovut Ivan", hint: "Mi nombre es..." }, choice: { text: "Spasibo", options: ["Gracias", "Hola", "Adios"], correct: 0 }, gap: { full: "Moskva krasivaya", missing: "krasivaya", parts: ["Moskva", ""], hint: "Hermosa" } },
+            japones: { dictation: { text: "Kore wa pen desu", hint: "Esto es un bolígrafo" }, choice: { text: "Arigato gozaimasu", options: ["Muchas gracias", "Buenos días", "Perdón"], correct: 0 }, gap: { full: "Watashi wa sushi ga suki", missing: "sushi", parts: ["Watashi wa", "ga suki"], hint: "Comida de pescado" } },
+            chino: { dictation: { text: "Wo ai ni", hint: "Te quiero" }, choice: { text: "Ni hao ma", options: ["¿Cómo estás?", "Hola", "Adios"], correct: 0 }, gap: { full: "Wo xihuan chi fan", missing: "fan", parts: ["Wo xihuan chi", ""], hint: "Arroz/Comida" } }
+        };
+
+        // Lang Codes para SpeechSynthesis
+        const langCodes = {
+            espanol: 'es-ES', ingles: 'en-US', frances: 'fr-FR', aleman: 'de-DE', 
+            italiano: 'it-IT', portugues: 'pt-BR', ruso: 'ru-RU', japones: 'ja-JP', chino: 'zh-CN'
+        };
+
+        let currentMode = 'dictation';
+        let currentData = null;
+
+        // Iniciar
+        function initGame() {
+            setMode('dictation');
+        }
+
+        // Cambiar Modo UI
+        window.setMode = (mode) => {
+            currentMode = mode;
+            // Estilos botones
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('text-white', 'bg-slate-800');
+                btn.classList.add('text-slate-400');
+            });
+            event.currentTarget.classList.add('text-white', 'bg-slate-800');
+            event.currentTarget.classList.remove('text-slate-400');
+            
+            loadLevel();
+        };
+
+        window.resetGame = () => {
+            loadLevel();
+        };
+
+        function loadLevel() {
+            const lang = document.getElementById('language-select').value;
+            // Fallback a español si no hay datos (para demo)
+            currentData = audioDB[lang][currentMode] || audioDB['espanol'][currentMode];
+            const gameArea = document.getElementById('game-area');
+
+            // Renderizar interfaz según modo
+            if (currentMode === 'dictation') {
+                gameArea.innerHTML = `
+                    <div class="flex flex-col gap-4">
+                        <input type="text" id="user-input" class="w-full text-center text-xl font-bold py-3 px-4 rounded-xl border-2 border-slate-200 focus:border-green-500 outline-none transition" placeholder="Escribe lo que escuchas...">
+                        <p class="text-xs text-slate-400">Pista: ${currentData.hint}</p>
+                        <button onclick="checkAnswer()" class="bg-slate-900 text-white py-3 rounded-xl font-bold hover:bg-green-600 transition shadow-lg mt-2">Comprobar</button>
+                    </div>
+                `;
+            } else if (currentMode === 'choice') {
+                let optionsHtml = currentData.options.map((opt, i) => `
+                    <button onclick="checkChoice(${i})" class="w-full bg-white border-2 border-slate-200 py-3 rounded-xl font-bold text-slate-700 hover:border-green-500 hover:bg-green-50 transition">${opt}</button>
+                `).join('');
+                
+                gameArea.innerHTML = `
+                    <div class="flex flex-col gap-3 w-full">
+                        <p class="text-slate-500 mb-2">Selecciona la traducción correcta:</p>
+                        ${optionsHtml}
+                    </div>
+                `;
+            } else if (currentMode === 'gap') {
+                gameArea.innerHTML = `
+                    <div class="flex flex-col gap-4 items-center">
+                        <div class="text-xl font-bold text-slate-800 flex flex-wrap justify-center gap-2 items-center">
+                            <span>${currentData.parts[0]}</span>
+                            <input type="text" id="gap-input" class="w-32 text-center border-b-2 border-slate-300 focus:border-green-500 outline-none bg-transparent font-bold text-green-600 placeholder-slate-300" placeholder="???">
+                            <span>${currentData.parts[1]}</span>
+                        </div>
+                        <p class="text-xs text-slate-400">Pista: ${currentData.hint}</p>
+                        <button onclick="checkAnswer()" class="bg-slate-900 text-white w-full py-3 rounded-xl font-bold hover:bg-green-600 transition shadow-lg mt-2">Completar</button>
+                    </div>
+                `;
+            }
+        }
+
+        // Reproducir Audio
+        window.playAudio = () => {
+            const lang = document.getElementById('language-select').value;
+            const text = currentData.text || currentData.full; // gap mode uses 'full'
+            
+            const utterance = new SpeechSynthesisUtterance(text);
+            utterance.lang = langCodes[lang] || 'en-US';
+            utterance.rate = 0.9; // Un poco más lento para aprender
+            
+            // Efecto visual
+            const visualizer = document.getElementById('visualizer');
+            visualizer.classList.add('playing');
+            
+            utterance.onend = () => {
+                visualizer.classList.remove('playing');
+            };
+
+            window.speechSynthesis.speak(utterance);
+        };
+
+        // Validaciones
+        window.checkAnswer = () => {
+            let isCorrect = false;
+            let val = "";
+
+            if (currentMode === 'dictation') {
+                val = document.getElementById('user-input').value.trim();
+                if (val.toLowerCase() === currentData.text.toLowerCase()) isCorrect = true;
+            } else if (currentMode === 'gap') {
+                val = document.getElementById('gap-input').value.trim();
+                if (val.toLowerCase() === currentData.missing.toLowerCase()) isCorrect = true;
+            }
+
+            handleResult(isCorrect);
+        };
+
+        window.checkChoice = (index) => {
+            const isCorrect = (index === currentData.correct);
+            handleResult(isCorrect);
+        };
+
+        function handleResult(isCorrect) {
+            if (isCorrect) {
+                Swal.fire({
+                    title: '¡Correcto!',
+                    icon: 'success',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+                window.awardXP(50);
+            } else {
+                Swal.fire({
+                    title: 'Ups...',
+                    text: 'Inténtalo de nuevo, escucha con atención.',
+                    icon: 'error',
+                    confirmButtonColor: '#EF4444'
+                });
+            }
+        }
+
+        // Inicializar primer botón activo
+        window.onload = () => {
+            document.querySelector('.mode-btn').click(); 
+        };
+
+    </script>
+
+</body>
+</html>
